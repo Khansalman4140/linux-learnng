@@ -1,0 +1,200 @@
+[
+  {
+    "id": "b1",
+    "level": "Basic",
+    "question": "What's the difference between Linux and Unix?",
+    "answer": "Unix is the original proprietary OS from 1969 (Bell Labs). Linux is a Unix-inspired kernel written from scratch by Linus Torvalds in 1991 — open-source and free, and the basis for distributions like Ubuntu, Fedora, and Arch.",
+    "code": []
+  },
+  {
+    "id": "b2",
+    "level": "Basic",
+    "question": "What's the difference between /etc/passwd and /etc/shadow?",
+    "answer": "/etc/passwd is world-readable and holds basic account info (username, UID, GID, home dir, shell) but no real password — just an 'x' placeholder. /etc/shadow is readable only by root and holds the actual hashed passwords plus aging policy.",
+    "code": [
+      "cat /etc/passwd | head -3",
+      "sudo cat /etc/shadow | head -3"
+    ]
+  },
+  {
+    "id": "b3",
+    "level": "Basic",
+    "question": "What's the difference between a hard link and a symbolic (soft) link?",
+    "answer": "A hard link shares the exact same inode as the original file — delete the original and the hard link still works, but it only works within the same filesystem. A symlink is a separate file that just points to a path — it can cross filesystems, but breaks if the target moves or is deleted.",
+    "code": [
+      "ln file.txt hardlink.txt      # hard link",
+      "ln -s file.txt softlink.txt   # soft link",
+      "ls -li file.txt hardlink.txt  # same inode number"
+    ]
+  },
+  {
+    "id": "b4",
+    "level": "Basic",
+    "question": "What does chmod 755 actually mean?",
+    "answer": "Each digit is owner/group/other, and each is a sum of read(4)+write(2)+execute(1). 7 = rwx (owner), 5 = r-x (group), 5 = r-x (others). So 755 is the standard 'everyone can read and run it, only the owner can edit it' permission set for scripts and executables.",
+    "code": []
+  },
+  {
+    "id": "b5",
+    "level": "Basic",
+    "question": "What signals are commonly used to stop a process, and how do they differ?",
+    "answer": "SIGTERM (15) is the default from a plain `kill` — it politely asks the process to shut down, letting it clean up. SIGKILL (9) is immediate and unconditional; the kernel just removes the process with no chance to clean up. SIGHUP (1) traditionally means 'reload your config'. Always try SIGTERM first.",
+    "code": [
+      "kill 1234      # SIGTERM",
+      "kill -9 1234   # SIGKILL — last resort"
+    ]
+  },
+  {
+    "id": "i1",
+    "level": "Intermediate",
+    "question": "What is the /proc filesystem?",
+    "answer": "A virtual filesystem — nothing on disk is actually stored there. The kernel generates its contents on the fly to expose live process and system information: CPU info, memory stats, and a directory per running process.",
+    "code": [
+      "cat /proc/cpuinfo",
+      "cat /proc/meminfo",
+      "cat /proc/1234/status   # live info about PID 1234"
+    ]
+  },
+  {
+    "id": "i2",
+    "level": "Intermediate",
+    "question": "A server shows a load average of 1.5 — is that bad?",
+    "answer": "It depends entirely on the core count. Load average roughly means 'how many processes are running or waiting for CPU'. On a single-core box, 1.0 = fully utilized, so 1.5 means work is queuing up. On a 4-core box, 1.5 is only ~37% utilized — not a concern. Always check core count with nproc before judging a load number.",
+    "code": [
+      "uptime",
+      "nproc"
+    ]
+  },
+  {
+    "id": "i3",
+    "level": "Intermediate",
+    "question": "What is an inode, and why does df -i matter?",
+    "answer": "Every file and directory has an inode holding its metadata — size, permissions, owner, timestamps, and pointers to its actual data blocks on disk. Filenames just map to inode numbers. A filesystem has a fixed number of inodes; if you create huge numbers of tiny files, you can run out of inodes and get 'no space left on device' even though df -h shows free bytes.",
+    "code": [
+      "ls -i file.txt   # show a file's inode number",
+      "df -i             # inode usage per filesystem"
+    ]
+  },
+  {
+    "id": "i4",
+    "level": "Intermediate",
+    "question": "How does crontab syntax work, and what's an example?",
+    "answer": "Five fields, left to right: minute, hour, day-of-month, month, day-of-week. Each accepts a number, a range, a list, a step (*/N), or * for 'any'.",
+    "code": [
+      "crontab -e",
+      "0 2 * * *    /scripts/backup.sh    # every day at 2:00 AM",
+      "*/5 * * * *  /scripts/health.sh    # every 5 minutes",
+      "0 0 * * 0    /scripts/weekly.sh   # every Sunday at midnight"
+    ]
+  },
+  {
+    "id": "i5",
+    "level": "Intermediate",
+    "question": "What's the difference between a service being 'started' and 'enabled'?",
+    "answer": "Started means it's running right now. Enabled means systemd will start it automatically on the next boot. They're independent — you can start a service for this session without enabling it, or enable it for next boot without starting it now.",
+    "code": [
+      "sudo systemctl start nginx     # running now, won't survive reboot",
+      "sudo systemctl enable nginx    # will start on boot, not running yet until started",
+      "sudo systemctl enable --now nginx   # both at once"
+    ]
+  },
+  {
+    "id": "a1",
+    "level": "Advanced",
+    "question": "How do you trace what a running process or a command is actually doing at the syscall level?",
+    "answer": "strace attaches to a process (or wraps a command) and logs every system call it makes — invaluable when a program hangs or fails with no useful error message. lsof shows what files and network sockets a process currently has open.",
+    "code": [
+      "strace -p 1234           # attach to a running process",
+      "strace ls /tmp           # trace a command as it runs",
+      "lsof -p 1234             # what PID 1234 has open",
+      "lsof -i :80              # what's using port 80"
+    ]
+  },
+  {
+    "id": "a2",
+    "level": "Advanced",
+    "question": "What is the OOM killer, and how do you find out if it fired?",
+    "answer": "When both RAM and swap are exhausted, the kernel's Out-Of-Memory killer picks a process (usually the biggest memory consumer) and force-kills it to keep the system alive. This is a common cause of a process 'just dying' with no application-level error.",
+    "code": [
+      "dmesg | grep -i 'out of memory'",
+      "cat /proc/1234/oom_score   # a process's current OOM-kill likelihood"
+    ]
+  },
+  {
+    "id": "a3",
+    "level": "Advanced",
+    "question": "What is ulimit, and when do you need to raise it?",
+    "answer": "Per-session or per-user resource caps enforced by the kernel — max open file descriptors, max processes, max file size, and more. High-throughput services (databases, load balancers) commonly hit the default open-files limit under real traffic.",
+    "code": [
+      "ulimit -n                 # current max open files for this shell",
+      "ulimit -n 65536           # raise it for this session",
+      "cat /etc/security/limits.conf   # where to make it permanent"
+    ]
+  },
+  {
+    "id": "a4",
+    "level": "Advanced",
+    "question": "How do you tune a kernel parameter, and make it survive a reboot?",
+    "answer": "sysctl reads and writes kernel runtime parameters directly. A -w change is immediate but temporary; to persist it, add the same key to /etc/sysctl.conf (or a file under /etc/sysctl.d/) and reload.",
+    "code": [
+      "sysctl net.ipv4.ip_forward              # check current value",
+      "sudo sysctl -w net.ipv4.ip_forward=1     # change now (temporary)",
+      "echo 'net.ipv4.ip_forward=1' | sudo tee -a /etc/sysctl.conf",
+      "sudo sysctl -p                            # reload from file"
+    ]
+  },
+  {
+    "id": "s1",
+    "level": "Real-World Scenario",
+    "question": "A server 'feels slow' and users are complaining. Walk through how you'd triage it.",
+    "answer": "Work top-down from the broadest signal to the specific cause — each step either clears a category or points you to the next one.",
+    "code": [
+      "uptime                    # 1. load average — is the box actually under load?",
+      "top   # or: htop          # 2. which process is consuming CPU/memory right now?",
+      "free -h                   # 3. is memory actually the bottleneck, or just cache (which is normal)?",
+      "df -h                     # 4. is a disk full? (this breaks far more than people expect)",
+      "iostat -xz 1              # 5. is the bottleneck disk I/O wait, not CPU?",
+      "ss -tulpn                 # 6. anything unexpected listening, or a connection flood?",
+      "journalctl -p err --since '1 hour ago'   # 7. recent errors across all services",
+      "dmesg | tail -20          # 8. kernel-level issues, including OOM kills"
+    ]
+  },
+  {
+    "id": "s2",
+    "level": "Real-World Scenario",
+    "question": "A service won't start. How do you debug it?",
+    "answer": "Don't guess — go straight to the source of truth, which is the service's own status output and its logs.",
+    "code": [
+      "systemctl status myapp.service            # shows the last few log lines and the exact failure reason",
+      "journalctl -u myapp.service -e --no-pager  # full recent log for just this service",
+      "systemctl cat myapp.service                # confirm the unit file is what you think it is",
+      "sudo systemctl daemon-reload && sudo systemctl restart myapp.service   # after fixing a unit file, reload before restarting"
+    ]
+  },
+  {
+    "id": "s3",
+    "level": "Real-World Scenario",
+    "question": "A disk is reported full — how do you find out what's actually eating the space, and fix it?",
+    "answer": "Confirm the problem, then narrow down from filesystem to directory to file.",
+    "code": [
+      "df -h                                          # confirm which filesystem is full",
+      "du -sh /var/* | sort -rh | head -10             # which top-level directory is the biggest",
+      "du -sh /var/log/* | sort -rh | head -10          # narrow further — logs are the most common culprit",
+      "find /var/log -name '*.log' -size +500M          # find specific oversized files",
+      "sudo journalctl --vacuum-size=200M                # a common quick win: shrink the systemd journal"
+    ]
+  },
+  {
+    "id": "s4",
+    "level": "Real-World Scenario",
+    "question": "A user can't SSH into a server that was working yesterday. How do you narrow it down?",
+    "answer": "Check each layer in order: is the box reachable at all, is SSH listening, is the firewall blocking it, and finally — is it an auth problem, not a connectivity one.",
+    "code": [
+      "ping -c 4 server_ip                        # is the host reachable at the network level?",
+      "ss -tulnp | grep :22                       # is sshd actually listening?",
+      "sudo systemctl status sshd                 # is the SSH service healthy?",
+      "sudo ufw status   # or: sudo firewall-cmd --list-all   # is port 22 allowed?",
+      "sudo tail -50 /var/log/auth.log   # or: journalctl -u sshd -e   # check for the actual rejection reason"
+    ]
+  }
+]

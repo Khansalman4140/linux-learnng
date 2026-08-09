@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nixref — Linux Command Reference, Cross‑Distro &amp; Interview Prep</title>
+<meta name="description" content="A searchable Linux command reference: commands with real-world usage notes, a cross-distro equivalence map, and scenario-based interview Q&A.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E12;
+    --panel:#12161C;
+    --panel-2:#171C23;
+    --border:#232A34;
+    --text:#E7EAF0;
+    --muted:#8A93A3;
+    --mint:#7FDCA6;
+    --mint-dim:#2E5240;
+    --amber:#E8952E;
+    --steel:#5B92D6;
+    --violet:#B18CFF;
+    --leaf:#6FBE5A;
+    --gray:#9AA3B2;
+    --rose:#E0708A;
+    --radius:10px;
+    --mono:'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --display:'Space Grotesk', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--mint-dim); color:var(--mint);}
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--mint);
+    outline-offset:2px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:22px;
+    padding:14px 24px;
+    background:rgba(11,14,18,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .brand{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:-0.02em;
+    display:flex; align-items:baseline; gap:8px;
+    margin:0; white-space:nowrap;
+  }
+  .brand .cursor{color:var(--mint);}
+  .tabs{display:flex; gap:4px; flex-wrap:wrap;}
+  .tab-btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 14px;
+    border-radius:7px;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+  }
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{
+    color:var(--mint);
+    background:var(--mint-dim);
+    border-color:#2E5240;
+  }
+
+  .app{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    min-height:calc(100vh - 57px);
+  }
+  .app.no-sidebar{grid-template-columns:1fr;}
+  .app.no-sidebar .sidebar{display:none;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    border-right:1px solid var(--border);
+    background:var(--panel);
+    padding:22px 16px;
+    position:sticky;
+    top:57px;
+    height:calc(100vh - 57px);
+    overflow-y:auto;
+  }
+  .path-label{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin:2px 6px 8px;
+  }
+  .cat-list{list-style:none; margin:0; padding:0;}
+  .cat-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:7px 10px; border-radius:7px; cursor:pointer;
+    color:var(--muted); font-size:13px; border:1px solid transparent;
+  }
+  .cat-item:hover{color:var(--text); background:var(--panel-2);}
+  .cat-item.active{color:var(--mint); background:var(--mint-dim); border-color:#2E5240;}
+  .cat-item .n{font-size:11px; color:var(--muted); background:var(--panel-2); border-radius:5px; padding:1px 6px;}
+  .cat-item.active .n{color:var(--mint); background:rgba(127,220,166,.12);}
+  .cat-item .prefix{color:var(--muted); margin-right:2px;}
+  .sidebar-footer{
+    margin-top:22px; padding-top:16px; border-top:1px solid var(--border);
+    color:var(--muted); font-size:11px;
+  }
+
+  /* ---------- Main ---------- */
+  .main{padding:26px 32px 60px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .topbar{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:18px;}
+  .search-wrap{
+    flex:1 1 320px; display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px 14px;
+  }
+  .search-wrap .prompt{color:var(--mint); font-weight:600;}
+  .search-wrap input{flex:1; background:transparent; border:0; color:var(--text); font-family:var(--mono); font-size:14px;}
+  .search-wrap input:focus{outline:none;}
+  .search-wrap input::placeholder{color:var(--muted);}
+  .result-count{color:var(--muted); font-size:12px; white-space:nowrap;}
+
+  .page-intro{
+    color:var(--muted); font-size:13px; max-width:760px; margin:0 0 20px; line-height:1.7;
+  }
+  .page-intro b{color:var(--text); font-weight:600;}
+
+  .pill-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:22px;}
+  .pill{
+    font-family:var(--mono); font-size:12px; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--border); background:var(--panel); color:var(--muted); cursor:pointer;
+  }
+  .pill:hover{color:var(--text);}
+  .pill.active{color:var(--ink); border-color:transparent;}
+  .pill[data-distro="all"].active{background:var(--gray);}
+  .pill[data-distro="debian"].active{background:var(--amber);}
+  .pill[data-distro="redhat"].active{background:var(--steel);}
+  .pill[data-distro="arch"].active{background:var(--violet);}
+  .pill[data-distro="suse"].active{background:var(--leaf);}
+  .pill[data-level="Basic"].active{background:var(--mint);}
+  .pill[data-level="Intermediate"].active{background:var(--steel);}
+  .pill[data-level="Advanced"].active{background:var(--violet);}
+  .pill[data-level="Real-World Scenario"].active{background:var(--rose);}
+  .pill[data-level="all"].active{background:var(--gray);}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(400px, 1fr)); gap:16px;}
+
+  /* ---------- Terminal card ---------- */
+  .term{
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .term-head{
+    display:flex; align-items:center; gap:10px; padding:9px 12px;
+    background:var(--panel-2); border-bottom:1px solid var(--border);
+  }
+  .term-dots{display:flex; gap:5px;}
+  .term-dots span{width:8px; height:8px; border-radius:50%; background:#2C333F;}
+  .term-cat{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-left:2px;}
+  .term-body{padding:14px 16px 16px;}
+  .term-title{font-family:var(--display); font-weight:600; font-size:15.5px; color:var(--text); margin:0 0 6px;}
+  .term-summary{color:var(--muted); font-size:12.5px; line-height:1.6; margin:0 0 10px;}
+  .term-when{
+    font-size:12px; color:#B7C6C0; background:rgba(127,220,166,.06);
+    border-left:2px solid var(--mint-dim); padding:7px 10px; border-radius:4px; margin:0 0 10px;
+  }
+  .term-when b{color:var(--mint); font-weight:600;}
+  .term-alt{
+    font-size:11.5px; color:var(--muted); margin:0 0 12px; padding:6px 10px;
+    background:rgba(91,146,214,.06); border-left:2px solid #274363; border-radius:4px;
+  }
+  .term-alt b{color:var(--steel); font-weight:600;}
+
+  .cmd-line{display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-top:1px dashed var(--border);}
+  .cmd-line:first-of-type{border-top:none;}
+  .cmd-tag{flex:0 0 auto; width:150px; font-size:10.5px; padding-top:2px; color:var(--muted);}
+  .cmd-tag .dot{display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px;}
+  .dot.debian{background:var(--amber);}
+  .dot.redhat{background:var(--steel);}
+  .dot.arch{background:var(--violet);}
+  .dot.suse{background:var(--leaf);}
+  .dot.all{background:var(--gray);}
+  .cmd-code{flex:1; display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#DDE3EC; word-break:break-word;}
+  .cmd-code .sym{color:var(--mint); font-weight:600; flex:0 0 auto;}
+  .copy-btn{
+    flex:0 0 auto; background:none; border:1px solid var(--border); color:var(--muted);
+    font-family:var(--mono); font-size:10.5px; border-radius:5px; padding:2px 7px; cursor:pointer;
+  }
+  .copy-btn:hover{color:var(--mint); border-color:var(--mint-dim);}
+  .copy-btn.copied{color:var(--mint); border-color:var(--mint-dim);}
+
+  .empty-state{grid-column:1/-1; text-align:center; color:var(--muted); padding:60px 20px; font-size:13px;}
+  .empty-state .prompt{color:var(--mint);}
+
+  /* ---------- Distro map table ---------- */
+  .map-group{margin-bottom:28px;}
+  .map-group h3{
+    font-family:var(--display); font-size:14px; color:var(--mint); margin:0 0 10px;
+    text-transform:uppercase; letter-spacing:.05em;
+  }
+  .map-table{width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+  .map-table th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+    background:var(--panel-2); padding:10px 12px; border-bottom:1px solid var(--border);
+  }
+  .map-table td{padding:10px 12px; border-bottom:1px solid var(--border); font-size:12px; vertical-align:top;}
+  .map-table tr:last-child td{border-bottom:none;}
+  .map-table td.task-cell{color:var(--text); font-family:var(--display); font-weight:600; font-size:12.5px; width:170px;}
+  .map-table code{color:#DDE3EC; font-size:11.5px;}
+
+  /* ---------- Scenario cards ---------- */
+  .scenario-list{display:flex; flex-direction:column; gap:14px; max-width:900px;}
+  .scenario{
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px;
+  }
+  .scenario-level{
+    display:inline-block; font-size:10px; text-transform:uppercase; letter-spacing:.06em;
+    padding:3px 9px; border-radius:999px; margin-bottom:10px; color:var(--ink); font-weight:600;
+  }
+  .scenario-level.Basic{background:var(--mint);}
+  .scenario-level.Intermediate{background:var(--steel);}
+  .scenario-level.Advanced{background:var(--violet);}
+  .scenario-level.Real-World-Scenario{background:var(--rose);}
+  .scenario-q{font-family:var(--display); font-weight:600; font-size:15px; color:var(--text); margin:0 0 8px;}
+  .scenario-a{color:#C7CEDA; font-size:13px; line-height:1.7; margin:0 0 10px;}
+  .scenario-code{background:var(--panel-2); border:1px solid var(--border); border-radius:7px; padding:10px 12px;}
+  .scenario-code div{font-size:12px; color:#DDE3EC; padding:3px 0; display:flex; gap:8px;}
+  .scenario-code div .sym{color:var(--mint); flex:0 0 auto;}
+  .scenario-cat{
+    display:inline-block; font-size:10px; text-transform:uppercase; letter-spacing:.06em;
+    padding:3px 9px; border-radius:999px; margin-bottom:10px; color:var(--ink); font-weight:600;
+  }
+  .pill.cat-pill{transition:background .12s, color .12s;}
+
+  @media (max-width: 860px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:relative; height:auto; max-height:none; border-right:none; border-bottom:1px solid var(--border); top:0;}
+    .main{padding:20px 16px 40px;}
+    .cmd-tag{width:110px;}
+    .topnav{padding:12px 16px;}
+  }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <p class="brand"><span>nixref</span><span class="cursor">_</span></p>
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-view="commands">Commands</button>
+    <button class="tab-btn" data-view="distro">Cross‑Distro Map</button>
+    <button class="tab-btn" data-view="scenarios">Scenarios &amp; Interview Prep</button>
+    <button class="tab-btn" data-view="practice">{{ practice_count }} Practice Bank</button>
+  </div>
+</nav>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <p class="path-label">~/categories</p>
+    <ul class="cat-list" id="catList"></ul>
+    <div class="sidebar-footer">
+      Add a command → edit the data in this file → commit → push.
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <section class="view active" id="view-commands">
+      <div class="topbar">
+        <div class="search-wrap">
+          <span class="prompt">grep</span>
+          <input id="searchInput" type="text" placeholder="search commands, e.g. firewall, sudo, disk space..." autocomplete="off">
+        </div>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+      <div class="pill-row" id="distroPills">
+        <button class="pill active" data-distro="all">all distros</button>
+        <button class="pill" data-distro="debian">● Debian / Ubuntu</button>
+        <button class="pill" data-distro="redhat">● RHEL / Fedora</button>
+        <button class="pill" data-distro="arch">● Arch</button>
+        <button class="pill" data-distro="suse">● openSUSE</button>
+      </div>
+      <section class="grid" id="grid"></section>
+    </section>
+
+    <section class="view" id="view-distro">
+      <p class="page-intro">
+        The commands below are the ones that <b>genuinely differ</b> by distro family — package managers, firewall front-ends,
+        the sudo/admin group name, and log file paths. Everything else in the Commands tab runs identically everywhere
+        (marked "universal" there), so it isn't repeated here.
+      </p>
+      <div id="mapContainer"></div>
+    </section>
+
+    <section class="view" id="view-scenarios">
+      <p class="page-intro">
+        Scenario-based questions and answers for interview prep and real troubleshooting — from basic definitions
+        through advanced diagnostics and step-by-step incident triage.
+      </p>
+      <div class="topbar">
+        <div class="search-wrap">
+          <span class="prompt">grep</span>
+          <input id="scenarioSearch" type="text" placeholder="search questions, e.g. inode, oom, sudo..." autocomplete="off">
+        </div>
+        <span class="result-count" id="scenarioCount"></span>
+      </div>
+      <div class="pill-row" id="levelPills">
+        <button class="pill active" data-level="all">all levels</button>
+        <button class="pill" data-level="Basic">Basic</button>
+        <button class="pill" data-level="Intermediate">Intermediate</button>
+        <button class="pill" data-level="Advanced">Advanced</button>
+        <button class="pill" data-level="Real-World Scenario">Real-World Scenario</button>
+      </div>
+      <div class="scenario-list" id="scenarioList"></div>
+    </section>
+
+    <section class="view" id="view-practice">
+      <p class="page-intro">
+        The full <b>{{ practice_count }}-question practice bank</b> — file management, permissions, networking, process &amp; performance
+        monitoring, backup &amp; restore, users &amp; groups, LVM, package management, kernel &amp; boot, Docker,
+        Kubernetes, and virtualization. Filter by category or search across all {{ practice_count }}.
+      </p>
+      <div class="topbar">
+        <div class="search-wrap">
+          <span class="prompt">grep</span>
+          <input id="practiceSearch" type="text" placeholder="search all {{ practice_count }}, e.g. lvm, docker, cron, ssh..." autocomplete="off">
+        </div>
+        <span class="result-count" id="practiceCount"></span>
+      </div>
+      <div class="pill-row" id="practicePills"></div>
+      <div class="scenario-list" id="practiceList"></div>
+    </section>
+
+  </main>
+</div>
+
+<script id="commands-data" type="application/json">
+{{ commands_json }}
+</script>
+<script id="scenarios-data" type="application/json">
+{{ scenarios_json }}
+</script>
+<script id="practice-data" type="application/json">
+{{ practice_json }}
+</script>
+
+<script>
+(function(){
+  const COMMANDS = JSON.parse(document.getElementById('commands-data').textContent);
+  const SCENARIOS = JSON.parse(document.getElementById('scenarios-data').textContent);
+  const PRACTICE = JSON.parse(document.getElementById('practice-data').textContent);
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escapeAttr(s){ return escapeHtml(s); }
+
+  /* ---------------- Tabs ---------------- */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const views = document.querySelectorAll('.view');
+  const appEl = document.getElementById('app');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      const target = btn.dataset.view;
+      views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+      appEl.classList.toggle('no-sidebar', target !== 'commands');
+    });
+  });
+
+  /* ---------------- Commands tab ---------------- */
+  const state = { category: 'All', distro: 'all', query: '' };
+  const catListEl = document.getElementById('catList');
+  const gridEl = document.getElementById('grid');
+  const searchEl = document.getElementById('searchInput');
+  const countEl = document.getElementById('resultCount');
+  const pillsEl = document.getElementById('distroPills');
+
+  function buildCategories(){
+    const counts = {};
+    COMMANDS.forEach(c => counts[c.category] = (counts[c.category]||0)+1);
+    const cats = ['All', ...Object.keys(counts)];
+    catListEl.innerHTML = cats.map(cat => {
+      const n = cat === 'All' ? COMMANDS.length : counts[cat];
+      const active = cat === state.category ? 'active' : '';
+      return `<li class="cat-item ${active}" data-cat="${escapeAttr(cat)}">
+        <span><span class="prefix">/</span>${escapeHtml(cat)}</span>
+        <span class="n">${n}</span>
+      </li>`;
+    }).join('');
+    catListEl.querySelectorAll('.cat-item').forEach(el => {
+      el.addEventListener('click', () => {
+        state.category = el.dataset.cat;
+        buildCategories();
+        renderCommands();
+      });
+    });
+  }
+
+  pillsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill');
+    if(!btn) return;
+    state.distro = btn.dataset.distro;
+    [...pillsEl.children].forEach(p => p.classList.toggle('active', p === btn));
+    renderCommands();
+  });
+
+  searchEl.addEventListener('input', () => {
+    state.query = searchEl.value.trim().toLowerCase();
+    renderCommands();
+  });
+
+  function commandMatches(cmd){
+    if(state.category !== 'All' && cmd.category !== state.category) return false;
+    if(state.distro !== 'all' && !cmd.universal){
+      if(!cmd.variants.some(v => v.distro === state.distro)) return false;
+    }
+    if(state.query){
+      const hay = [cmd.title, cmd.summary, cmd.when, cmd.category, cmd.alternatives || '',
+        ...cmd.examples, ...cmd.variants.map(v=>v.cmd)].join(' ').toLowerCase();
+      if(!hay.includes(state.query)) return false;
+    }
+    return true;
+  }
+
+  function renderCommands(){
+    const results = COMMANDS.filter(commandMatches);
+    countEl.textContent = `${results.length} command${results.length===1?'':'s'}`;
+
+    if(results.length === 0){
+      gridEl.innerHTML = `<div class="empty-state"><span class="prompt">$</span> grep: no matches for "${escapeHtml(state.query || state.category)}"</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = results.map(cmd => {
+      let lines = '';
+      if(cmd.universal){
+        lines = cmd.examples.map(ex => `
+          <div class="cmd-line">
+            <span class="cmd-tag"><span class="dot all"></span>example</span>
+            <span class="cmd-code"><span class="sym">$</span><code>${escapeHtml(ex)}</code></span>
+            <button class="copy-btn" data-cmd="${escapeAttr(ex)}">copy</button>
+          </div>`).join('');
+      } else {
+        const variants = state.distro === 'all' ? cmd.variants : cmd.variants.filter(v => v.distro === state.distro);
+        lines = variants.map(v => `
+          <div class="cmd-line">
+            <span class="cmd-tag"><span class="dot ${v.distro}"></span>${escapeHtml(v.label)}</span>
+            <span class="cmd-code"><span class="sym">$</span><code>${escapeHtml(v.cmd)}</code></span>
+            <button class="copy-btn" data-cmd="${escapeAttr(v.cmd)}">copy</button>
+          </div>`).join('');
+      }
+
+      const altBlock = cmd.alternatives ? `<p class="term-alt"><b>Alternatives:</b> ${escapeHtml(cmd.alternatives)}</p>` : '';
+
+      return `
+        <article class="term">
+          <div class="term-head">
+            <div class="term-dots"><span></span><span></span><span></span></div>
+            <span class="term-cat">${escapeHtml(cmd.category)}</span>
+          </div>
+          <div class="term-body">
+            <h3 class="term-title">${escapeHtml(cmd.title)}</h3>
+            <p class="term-summary">${escapeHtml(cmd.summary)}</p>
+            <p class="term-when"><b>Use when:</b> ${escapeHtml(cmd.when)}</p>
+            ${altBlock}
+            ${lines}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    attachCopyButtons(gridEl);
+  }
+
+  function attachCopyButtons(container){
+    container.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try{
+          await navigator.clipboard.writeText(btn.dataset.cmd);
+          const old = btn.textContent;
+          btn.textContent = 'copied';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1200);
+        }catch(e){ /* clipboard may be unavailable */ }
+      });
+    });
+  }
+
+  /* ---------------- Distro Map tab ---------------- */
+  function buildDistroMap(){
+    const distroSpecific = COMMANDS.filter(c => !c.universal);
+    const byCategory = {};
+    distroSpecific.forEach(c => {
+      byCategory[c.category] = byCategory[c.category] || [];
+      byCategory[c.category].push(c);
+    });
+
+    const order = ['debian','redhat','arch','suse'];
+    const headers = {debian:'Debian / Ubuntu', redhat:'RHEL / Fedora / CentOS', arch:'Arch / Manjaro', suse:'openSUSE'};
+
+    const html = Object.keys(byCategory).map(cat => {
+      const rows = byCategory[cat].map(c => {
+        const cells = order.map(d => {
+          const v = c.variants.find(x => x.distro === d);
+          return `<td><code>${v ? escapeHtml(v.cmd) : '—'}</code></td>`;
+        }).join('');
+        return `<tr><td class="task-cell">${escapeHtml(c.title)}</td>${cells}</tr>`;
+      }).join('');
+
+      return `
+        <div class="map-group">
+          <h3>${escapeHtml(cat)}</h3>
+          <table class="map-table">
+            <thead><tr><th>Task</th>${order.map(d => `<th>${headers[d]}</th>`).join('')}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('mapContainer').innerHTML = html;
+  }
+
+  /* ---------------- Scenarios tab ---------------- */
+  const scenarioState = { level: 'all', query: '' };
+  const scenarioListEl = document.getElementById('scenarioList');
+  const scenarioSearchEl = document.getElementById('scenarioSearch');
+  const scenarioCountEl = document.getElementById('scenarioCount');
+  const levelPillsEl = document.getElementById('levelPills');
+
+  levelPillsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill');
+    if(!btn) return;
+    scenarioState.level = btn.dataset.level;
+    [...levelPillsEl.children].forEach(p => p.classList.toggle('active', p === btn));
+    renderScenarios();
+  });
+
+  scenarioSearchEl.addEventListener('input', () => {
+    scenarioState.query = scenarioSearchEl.value.trim().toLowerCase();
+    renderScenarios();
+  });
+
+  function scenarioMatches(s){
+    if(scenarioState.level !== 'all' && s.level !== scenarioState.level) return false;
+    if(scenarioState.query){
+      const hay = [s.question, s.answer, ...(s.code||[])].join(' ').toLowerCase();
+      if(!hay.includes(scenarioState.query)) return false;
+    }
+    return true;
+  }
+
+  function renderScenarios(){
+    const results = SCENARIOS.filter(scenarioMatches);
+    scenarioCountEl.textContent = `${results.length} question${results.length===1?'':'s'}`;
+
+    if(results.length === 0){
+      scenarioListEl.innerHTML = `<div class="empty-state"><span class="prompt">$</span> grep: no matches for "${escapeHtml(scenarioState.query || scenarioState.level)}"</div>`;
+      return;
+    }
+
+    scenarioListEl.innerHTML = results.map(s => {
+      const levelClass = s.level.replace(/\s+/g, '-');
+      const codeBlock = (s.code && s.code.length) ? `
+        <div class="scenario-code">
+          ${s.code.map(line => `<div><span class="sym">$</span><code>${escapeHtml(line)}</code></div>`).join('')}
+        </div>` : '';
+      return `
+        <article class="scenario">
+          <span class="scenario-level ${levelClass}">${escapeHtml(s.level)}</span>
+          <h3 class="scenario-q">${escapeHtml(s.question)}</h3>
+          <p class="scenario-a">${escapeHtml(s.answer)}</p>
+          ${codeBlock}
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ---------------- Practice Bank tab (250 questions) ---------------- */
+  const practiceState = { category: 'all', query: '' };
+  const practiceListEl = document.getElementById('practiceList');
+  const practiceSearchEl = document.getElementById('practiceSearch');
+  const practiceCountEl = document.getElementById('practiceCount');
+  const practicePillsEl = document.getElementById('practicePills');
+
+  const PALETTE = ['#7FDCA6','#5B92D6','#B18CFF','#6FBE5A','#E8952E','#E0708A','#9AA3B2'];
+  const practiceCategories = [...new Set(PRACTICE.map(p => p.category))].sort();
+  const categoryColor = {};
+  practiceCategories.forEach((c, i) => categoryColor[c] = PALETTE[i % PALETTE.length]);
+
+  function applyPillColors(){
+    practicePillsEl.querySelectorAll('.pill').forEach(p => {
+      if(p.classList.contains('active')){
+        p.style.background = p.dataset.color;
+        p.style.color = '#0B0E12';
+      } else {
+        p.style.background = '';
+        p.style.color = '';
+      }
+    });
+  }
+
+  function buildPracticePills(){
+    const counts = {};
+    PRACTICE.forEach(p => counts[p.category] = (counts[p.category]||0)+1);
+    const cats = ['all', ...practiceCategories];
+    practicePillsEl.innerHTML = cats.map(cat => {
+      const label = cat === 'all' ? `all categories (${PRACTICE.length})` : `${cat} (${counts[cat]})`;
+      const active = cat === practiceState.category ? 'active' : '';
+      const color = cat === 'all' ? '#9AA3B2' : categoryColor[cat];
+      return `<button class="pill cat-pill ${active}" data-cat="${escapeAttr(cat)}" data-color="${color}">${escapeHtml(label)}</button>`;
+    }).join('');
+    applyPillColors();
+    practicePillsEl.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        practiceState.category = btn.dataset.cat;
+        [...practicePillsEl.children].forEach(p => p.classList.toggle('active', p === btn));
+        applyPillColors();
+        renderPractice();
+      });
+    });
+  }
+
+  practiceSearchEl.addEventListener('input', () => {
+    practiceState.query = practiceSearchEl.value.trim().toLowerCase();
+    renderPractice();
+  });
+
+  function practiceMatches(p){
+    if(practiceState.category !== 'all' && p.category !== practiceState.category) return false;
+    if(practiceState.query){
+      const hay = [p.question, p.answer, p.category, ...(p.code||[])].join(' ').toLowerCase();
+      if(!hay.includes(practiceState.query)) return false;
+    }
+    return true;
+  }
+
+  function renderPractice(){
+    const results = PRACTICE.filter(practiceMatches);
+    practiceCountEl.textContent = `${results.length} question${results.length===1?'':'s'}`;
+
+    if(results.length === 0){
+      practiceListEl.innerHTML = `<div class="empty-state"><span class="prompt">$</span> grep: no matches for "${escapeHtml(practiceState.query || practiceState.category)}"</div>`;
+      return;
+    }
+
+    practiceListEl.innerHTML = results.map(p => {
+      const color = categoryColor[p.category] || '#9AA3B2';
+      const codeBlock = (p.code && p.code.length) ? `
+        <div class="scenario-code">
+          ${p.code.map(line => `<div><span class="sym">$</span><code>${escapeHtml(line)}</code></div>`).join('')}
+        </div>` : '';
+      return `
+        <article class="scenario">
+          <span class="scenario-cat" style="background:${color}">${escapeHtml(p.category)}</span>
+          <h3 class="scenario-q">${escapeHtml(p.question)}</h3>
+          <p class="scenario-a">${escapeHtml(p.answer)}</p>
+          ${codeBlock}
+        </article>
+      `;
+    }).join('');
+  }
+
+  buildCategories();
+  renderCommands();
+  buildDistroMap();
+  renderScenarios();
+  buildPracticePills();
+  renderPractice();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1508 @@
+[
+  {
+    "id": "nav-pwd",
+    "category": "Navigation & Paths",
+    "title": "pwd — print working directory",
+    "summary": "Shows the absolute path of the directory you're currently in.",
+    "when": "Orienting yourself in a deep directory tree, or capturing a path inside a script.",
+    "examples": [
+      "pwd",
+      "pwd -P   # resolve symlinks to the physical path"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "nav-cd",
+    "category": "Navigation & Paths",
+    "title": "cd — change directory",
+    "summary": "Moves your shell into a different directory.",
+    "when": "Everyday navigation. cd - is the most underused shortcut here: it jumps back to whatever directory you were in before your last cd.",
+    "examples": [
+      "cd /var/log && ls -l",
+      "cd ~          # home directory",
+      "cd -          # previous directory",
+      "cd ..         # up one level",
+      "cd $(dirname $(which java))   # jump to where a binary actually lives"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "nav-ls",
+    "category": "Navigation & Paths",
+    "title": "ls — list directory contents",
+    "summary": "Lists files and directories with optional detail, sorting, and formatting.",
+    "when": "The single most-run Linux command. Use -la to see hidden dotfiles and permissions together.",
+    "examples": [
+      "ls -la",
+      "ls -lh                # human-readable sizes",
+      "ls -ltr               # oldest-modified last",
+      "ls -lS                # largest files first",
+      "ls -d */              # directories only"
+    ],
+    "alternatives": "exa / eza (modern colorized replacement, not installed by default)",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "nav-realpath",
+    "category": "Navigation & Paths",
+    "title": "realpath / readlink -f — resolve absolute paths",
+    "summary": "Converts a relative path or symlink into its full, resolved absolute path.",
+    "when": "Inside scripts, to turn a user-supplied relative path (like $1) into something safe to use regardless of the caller's working directory.",
+    "examples": [
+      "realpath script.sh",
+      "readlink -f /usr/bin/python3",
+      "SCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"   # classic self-locating script pattern"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "nav-dirname-basename",
+    "category": "Navigation & Paths",
+    "title": "dirname / basename — split a path",
+    "summary": "dirname strips the filename off a path; basename strips the directory off, and can also strip an extension.",
+    "when": "Scripting: pulling apart /var/www/html/index.html into its directory and filename separately.",
+    "examples": [
+      "DIR=$(dirname \"/var/www/html/index.html\")   # /var/www/html",
+      "FILE=$(basename \"/var/www/html/index.html\") # index.html",
+      "NAME=$(basename \"$FILE\" .html)               # index"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-touch",
+    "category": "File & Directory Management",
+    "title": "touch — create/update files",
+    "summary": "Creates an empty file if it doesn't exist, or updates its modification timestamp if it does.",
+    "when": "Creating placeholder files, or bumping a timestamp to trigger a file-watcher without changing content.",
+    "examples": [
+      "touch file.txt",
+      "touch {a,b,c}.txt",
+      "touch -t 202312251430.00 logfile.txt   # set a specific timestamp",
+      "touch $(date +%Y%m%d).log   # dated log file"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-mkdir",
+    "category": "File & Directory Management",
+    "title": "mkdir — create directories",
+    "summary": "Creates one or more directories, optionally with parents and specific permissions.",
+    "when": "Scaffolding a new project layout in one shot.",
+    "examples": [
+      "mkdir -p ~/projects/{bin,src,doc,backup}",
+      "mkdir -m 700 ~/.ssh/private_keys"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-cp",
+    "category": "File & Directory Management",
+    "title": "cp — copy files/directories",
+    "summary": "Copies files or, with -r/-a, whole directory trees.",
+    "when": "Backing up a config before editing it, or mirroring a directory while preserving permissions and timestamps.",
+    "examples": [
+      "cp -a source/ dest/          # archive mode: preserve everything",
+      "cp -i source.txt dest/       # prompt before overwrite",
+      "cp -u src/* dest/            # copy only if source is newer"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-mv",
+    "category": "File & Directory Management",
+    "title": "mv — move / rename",
+    "summary": "Moves files between locations, or renames them in place if source and destination are in the same directory.",
+    "when": "Renaming, or the classic 'write to a temp file then mv into place' pattern for atomic updates.",
+    "examples": [
+      "mv oldname.txt newname.txt",
+      "mv -i file.txt dest/",
+      "for f in *.jpeg; do mv \"$f\" \"${f%.jpeg}.jpg\"; done   # bulk rename"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-rm",
+    "category": "File & Directory Management",
+    "title": "rm — remove files/directories",
+    "summary": "Deletes files, and with -r, directories recursively. There is no undo.",
+    "when": "Cleaning up. Always consider -i on shared systems, and never run rm -rf with a variable path you haven't double-checked.",
+    "examples": [
+      "rm -i file.txt",
+      "rm -rf directory/   # dangerous: recursive + force, no confirmation",
+      "find /tmp -type f -mtime +30 -delete   # safer bulk cleanup with a real filter"
+    ],
+    "alternatives": "trash-put (from trash-cli) sends files to a recoverable trash instead of deleting outright",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "file-ln",
+    "category": "File & Directory Management",
+    "title": "ln — hard & symbolic links",
+    "summary": "Hard links share the same inode as the original (same filesystem only, survive the original being deleted). Symlinks are pointers by path (can cross filesystems, break if the target moves).",
+    "when": "Symlinks are what you'll use 99% of the time — e.g. pointing nginx's sites-enabled at a config in sites-available.",
+    "examples": [
+      "ln -s /path/to/original symlink",
+      "ln -sf /etc/nginx/sites-available/mysite /etc/nginx/sites-enabled/",
+      "ln original.txt hardlink.txt   # hard link, shares the same inode"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "view-cat",
+    "category": "Viewing & Analyzing Files",
+    "title": "cat — concatenate & view files",
+    "summary": "Prints file contents to the terminal, or concatenates multiple files together.",
+    "when": "Quickly dumping a short file, or combining several files into one.",
+    "examples": [
+      "cat file.txt",
+      "cat -n file.txt          # number every line",
+      "cat file1.txt file2.txt > combined.txt"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "view-less",
+    "category": "Viewing & Analyzing Files",
+    "title": "less / more — page through files",
+    "summary": "less lets you scroll a large file without loading it all into your terminal at once; more is its simpler ancestor.",
+    "when": "Reading a long log or config file interactively. less +F even behaves like tail -f.",
+    "examples": [
+      "less -N logfile.txt      # show line numbers",
+      "less +F /var/log/syslog  # follow mode, like tail -f",
+      "# inside less: / to search, n for next match, q to quit"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "view-head-tail",
+    "category": "Viewing & Analyzing Files",
+    "title": "head / tail — beginning & end of a file",
+    "summary": "head shows the first lines of a file, tail the last. tail -f keeps streaming new lines as they're written.",
+    "when": "tail -f is the standard way to watch a log file live while you reproduce a bug.",
+    "examples": [
+      "head -n 20 file.txt",
+      "tail -n 100 /var/log/syslog | less",
+      "tail -f /var/log/nginx/access.log | grep ' 500 '   # live-filter for server errors"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "view-file-stat",
+    "category": "Viewing & Analyzing Files",
+    "title": "file / stat — inspect file type & metadata",
+    "summary": "file identifies what kind of data a file actually contains (by content, not extension). stat shows detailed metadata: size, permissions, inode, and timestamps.",
+    "when": "Confirming what a mystery file actually is, or checking exactly when a file was last modified.",
+    "examples": [
+      "file script.sh          # e.g. 'Bourne-Again shell script, ASCII text'",
+      "file -i data.bin        # MIME type",
+      "stat file.txt           # size, inode, access/modify/change times"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "view-wc",
+    "category": "Viewing & Analyzing Files",
+    "title": "wc — word/line/byte count",
+    "summary": "Counts lines, words, characters, or bytes in a file or stream.",
+    "when": "Quickly checking how many rows are in a CSV, or how many lines a log grew by.",
+    "examples": [
+      "wc -l file.txt          # line count",
+      "wc -l /var/log/*.log",
+      "find . -name '*.py' -exec wc -l {} + | tail -1   # total lines across all Python files"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "text-grep",
+    "category": "Text Processing",
+    "title": "grep — pattern search",
+    "summary": "Searches text for lines matching a pattern (plain string or regex).",
+    "when": "The default first move when hunting for an error string in a log, a TODO in source code, or a config key across many files.",
+    "examples": [
+      "grep -i 'error' logfile.txt        # case-insensitive",
+      "grep -rn 'TODO' src/                # recursive, with line numbers",
+      "grep -v 'success' logfile.txt      # invert match",
+      "grep -A 3 -B 2 'Exception' trace.txt # 3 lines after, 2 before",
+      "grep -E '(error|warning|critical)' logfile.txt"
+    ],
+    "alternatives": "ripgrep (rg) — much faster on large trees, respects .gitignore by default, not installed out of the box",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "text-sed",
+    "category": "Text Processing",
+    "title": "sed — stream editor",
+    "summary": "Applies regex-based find/replace and line-editing operations to text streams, non-interactively.",
+    "when": "Bulk find-and-replace across a file, or scripted config edits (e.g. changing a listen port in nginx.conf).",
+    "examples": [
+      "sed 's/old/new/g' file.txt          # replace all occurrences, print to stdout",
+      "sed -i.bak 's/old/new/g' file.txt   # edit in place, keep a .bak backup",
+      "sed -n '5,10p' file.txt             # print only lines 5-10",
+      "sed '/^$/d' file.txt                # delete blank lines",
+      "sed -i 's/listen 80/listen 8080/g' /etc/nginx/nginx.conf"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "text-awk",
+    "category": "Text Processing",
+    "title": "awk — column-oriented text processing",
+    "summary": "A small programming language for extracting and transforming fields (columns) from structured text.",
+    "when": "Pulling specific columns out of command output, summing a numeric column, or doing quick log analytics.",
+    "examples": [
+      "awk -F: '{print $1}' /etc/passwd            # 1st field, ':' delimited",
+      "awk '{sum+=$1} END {print sum}' numbers.txt  # sum a column",
+      "ps aux | awk '$3 > 10.0 {print $2, $11, $3}' # processes using >10% CPU",
+      "awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -10   # top IPs in a log"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "text-cut",
+    "category": "Text Processing",
+    "title": "cut — extract columns",
+    "summary": "Extracts specific fields or character ranges from each line, given a delimiter.",
+    "when": "A lighter-weight alternative to awk when you just need one or two delimited columns.",
+    "examples": [
+      "cut -d: -f1,7 /etc/passwd    # username and shell",
+      "cut -d',' -f1,3 data.csv     # CSV columns 1 and 3"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "text-sort-uniq",
+    "category": "Text Processing",
+    "title": "sort / uniq — sort and de-duplicate",
+    "summary": "sort orders lines; uniq collapses or counts adjacent duplicate lines (input must already be sorted).",
+    "when": "Frequency analysis — e.g. which IPs hit your server the most.",
+    "examples": [
+      "sort -n numbers.txt          # numeric sort",
+      "du -sh * | sort -hr           # sort by human-readable size",
+      "cut -d' ' -f1 access.log | sort | uniq -c | sort -nr   # IP frequency count"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "perm-chmod",
+    "category": "Permissions & Ownership",
+    "title": "chmod — change permissions",
+    "summary": "Sets read/write/execute permissions for owner, group, and others, either symbolically (u+x) or numerically (755).",
+    "when": "Locking down a private SSH key (600), or making a downloaded script executable.",
+    "examples": [
+      "chmod 600 ~/.ssh/id_rsa      # owner read/write only — required for SSH keys",
+      "chmod +x deploy.sh",
+      "chmod -R 755 /var/www/       # recursive",
+      "chmod 4755 /usr/bin/su       # SUID bit + 755",
+      "chmod +t /tmp                # sticky bit: only the owner can delete their own files"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "perm-chown",
+    "category": "Permissions & Ownership",
+    "title": "chown / chgrp — change ownership",
+    "summary": "chown changes a file's owning user (and optionally group); chgrp changes only the group.",
+    "when": "Fixing 'permission denied' errors after copying files in as root, or handing a directory to a service account.",
+    "examples": [
+      "sudo chown -R www-data:www-data /var/www/app",
+      "chown -R $USER:$USER ~/projects/   # take ownership back"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "perm-acl",
+    "category": "Permissions & Ownership",
+    "title": "setfacl / getfacl — access control lists",
+    "summary": "Extends the standard owner/group/other model with fine-grained per-user or per-group permissions on the same file.",
+    "when": "One extra user needs write access to a directory they don't own, without changing the whole ownership model.",
+    "examples": [
+      "setfacl -m u:bob:rwx project/",
+      "getfacl file.txt",
+      "setfacl -x u:bob file.txt   # remove that entry"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "user-useradd",
+    "category": "Users & Groups",
+    "title": "useradd — create a user",
+    "summary": "Creates a new user account, optionally with a home directory, shell, and group memberships.",
+    "when": "Onboarding a new engineer or provisioning a dedicated service account.",
+    "examples": [
+      "sudo useradd -m -s /bin/bash -c 'Full Name' john",
+      "sudo useradd -r -s /bin/false svc_backup   # system/service account, no login shell"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "user-usermod",
+    "category": "Users & Groups",
+    "title": "usermod — modify a user",
+    "summary": "Changes an existing user's groups, shell, home directory, lock status, or expiry date.",
+    "when": "Adding someone to the docker or sudo group without recreating their account.",
+    "examples": [
+      "sudo usermod -aG docker john   # -a = append, don't replace existing groups",
+      "sudo usermod -L john           # lock the account",
+      "sudo usermod -e 2026-12-31 john   # set an expiry date"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "user-passwd",
+    "category": "Users & Groups",
+    "title": "passwd / chage — password management",
+    "summary": "Sets or changes a password; chage manages password aging policy (expiry, warnings).",
+    "when": "New accounts, credential rotation after a suspected compromise, or enforcing a max password age.",
+    "examples": [
+      "sudo passwd john",
+      "sudo passwd -l john      # lock the password (not the account)",
+      "sudo chage -M 90 john    # force password change every 90 days"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "user-group",
+    "category": "Users & Groups",
+    "title": "groupadd / gpasswd — group management",
+    "summary": "Creates, deletes, and manages membership of groups.",
+    "when": "Setting up a shared group for a team directory, e.g. everyone on 'devteam' can write to /srv/shared.",
+    "examples": [
+      "sudo groupadd devteam",
+      "sudo gpasswd -a john devteam   # add john to devteam",
+      "groups john                    # list john's groups"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "user-sudo-group",
+    "category": "Users & Groups",
+    "title": "Grant admin (sudo) rights",
+    "summary": "Adds a user to whichever group is allowed to run sudo. The group name is the actual cross-distro difference — the usermod command is identical everywhere.",
+    "when": "Giving a new engineer admin rights on a box without ever sharing the root password.",
+    "examples": [
+      "# see the Cross-Distro Map tab — the group name changes per distro family"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu (group: sudo)",
+        "cmd": "sudo usermod -aG sudo john"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS (group: wheel)",
+        "cmd": "sudo usermod -aG wheel john"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro (group: wheel)",
+        "cmd": "sudo usermod -aG wheel john"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE (group: wheel)",
+        "cmd": "sudo usermod -aG wheel john"
+      }
+    ]
+  },
+  {
+    "id": "logs-syslog-path",
+    "category": "System Monitoring",
+    "title": "Read the classic flat log file",
+    "summary": "Some tools still write to a plain log file in addition to (or instead of) the systemd journal — but the path differs by distro family.",
+    "when": "Older daemons, cron output, or whenever journalctl doesn't have what you're looking for.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact path per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu",
+        "cmd": "tail -f /var/log/syslog"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS",
+        "cmd": "tail -f /var/log/messages"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro",
+        "cmd": "journalctl -f   # relies on the journal by default, no flat syslog"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE",
+        "cmd": "tail -f /var/log/messages"
+      }
+    ]
+  },
+  {
+    "id": "user-sudo-su",
+    "category": "Users & Groups",
+    "title": "sudo / su / visudo",
+    "summary": "sudo runs a single command as another user (usually root); su switches your whole shell to another user; visudo safely edits the sudoers policy file.",
+    "when": "Granting temporary elevated access without sharing the root password, and auditing exactly who can run what.",
+    "examples": [
+      "sudo systemctl restart nginx",
+      "su - john                     # full login shell as john",
+      "sudo visudo                   # always use visudo, never edit /etc/sudoers directly — it validates syntax before saving"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "proc-ps",
+    "category": "Process Management",
+    "title": "ps — process snapshot",
+    "summary": "Prints a one-time snapshot of running processes and their resource usage.",
+    "when": "Confirming a process is running, finding its PID, or checking who's eating CPU right now.",
+    "examples": [
+      "ps aux | grep nginx",
+      "ps -eo pid,ppid,user,%cpu,%mem,cmd --sort=-%cpu | head -10",
+      "ps --forest   # show the process tree"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "proc-top",
+    "category": "Process Management",
+    "title": "top / htop — live process monitor",
+    "summary": "Interactive, continuously refreshing view of processes and system load.",
+    "when": "First thing to open on a server that 'feels slow', to see what's actually consuming CPU/memory in real time.",
+    "examples": [
+      "top",
+      "htop   # friendlier colorized version, may need installing",
+      "top -b -n 1 > snapshot.txt   # one-shot batch output for logging"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "proc-kill",
+    "category": "Process Management",
+    "title": "kill / pkill / killall — send signals",
+    "summary": "Sends a signal to a process — usually to ask it to stop. SIGTERM (15) asks nicely; SIGKILL (9) forces it with no cleanup.",
+    "when": "Stopping a hung or runaway process. Always try a plain kill (SIGTERM) before -9, so the process can shut down cleanly.",
+    "examples": [
+      "kill 1234        # SIGTERM — graceful",
+      "kill -9 1234      # SIGKILL — force, no cleanup, last resort",
+      "pkill -f 'python app.py'   # kill by matched command line",
+      "killall nginx              # kill every process by that name"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "proc-nice",
+    "category": "Process Management",
+    "title": "nice / renice — CPU priority",
+    "summary": "Sets or changes a process's scheduling priority. Lower nice value = higher priority; range is -20 (highest) to 19 (lowest).",
+    "when": "Running a heavy batch job (like a backup) without starving interactive workloads on the same box.",
+    "examples": [
+      "nice -n 19 backup_script.sh          # start low-priority",
+      "renice -n 10 -p 1234                 # de-prioritize an already-running PID"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "proc-jobs",
+    "category": "Process Management",
+    "title": "jobs / bg / fg / nohup — job control",
+    "summary": "Manages processes running in your current shell session: backgrounding, foregrounding, and detaching them from the terminal entirely.",
+    "when": "Kicking off a long task, then getting your terminal back — or making sure it survives you logging out.",
+    "examples": [
+      "long_task &                    # start in background",
+      "jobs                           # list background jobs",
+      "fg %1                          # bring job 1 to foreground",
+      "nohup python app.py > out.log 2>&1 &   # survives terminal close"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "svc-control",
+    "category": "Service Management",
+    "title": "systemctl — control services",
+    "summary": "Starts, stops, restarts, and manages boot-time behavior of systemd-managed services.",
+    "when": "Bringing a daemon up after install, or making sure it survives a reboot.",
+    "examples": [
+      "sudo systemctl start nginx",
+      "sudo systemctl enable nginx   # start automatically on boot",
+      "sudo systemctl reload nginx   # re-read config without dropping connections, where supported",
+      "systemctl status nginx",
+      "systemctl --failed            # list every service that failed to start"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "svc-journal",
+    "category": "Service Management",
+    "title": "journalctl — read the systemd journal",
+    "summary": "Queries the centralized systemd log for any unit, with filtering by service, time, or priority.",
+    "when": "Debugging why a service crashed or won't start.",
+    "examples": [
+      "journalctl -u nginx -e --no-pager",
+      "journalctl -u nginx -f            # follow live",
+      "journalctl -u nginx --since '1 hour ago'",
+      "journalctl -p err                 # errors only, across all units"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "svc-custom",
+    "category": "Service Management",
+    "title": "Writing a custom systemd service",
+    "summary": "A unit file describing how systemd should start, restart, and sandbox your own application.",
+    "when": "Running a custom app (a Python API, a worker process) as a properly managed, auto-restarting service instead of a fragile screen session.",
+    "examples": [
+      "sudo systemctl daemon-reload      # after creating/editing a unit file",
+      "sudo systemctl enable --now myapp.service",
+      "# /etc/systemd/system/myapp.service:",
+      "# [Service]",
+      "# ExecStart=/usr/bin/python3 /opt/myapp/app.py",
+      "# Restart=on-failure",
+      "# User=appuser"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-uname",
+    "category": "System Monitoring",
+    "title": "uname / hostnamectl — identify the system",
+    "summary": "Reports kernel version, architecture, and hostname details.",
+    "when": "The first command to run on an unfamiliar box, or when filing a bug report that needs OS/kernel context.",
+    "examples": [
+      "uname -a",
+      "cat /etc/os-release",
+      "hostnamectl"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-uptime-w",
+    "category": "System Monitoring",
+    "title": "uptime / who / w / last — load & sessions",
+    "summary": "uptime shows how long the box has been up plus the load average; who/w/last show who's logged in now or recently.",
+    "when": "Checking system load at a glance, or investigating who was logged in around the time of an incident.",
+    "examples": [
+      "uptime          # e.g. 'load average: 0.52, 0.40, 0.31' = 1/5/15-minute averages",
+      "who",
+      "last            # login history"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-free",
+    "category": "System Monitoring",
+    "title": "free — memory usage",
+    "summary": "Shows total, used, free, and cached memory and swap.",
+    "when": "Quick memory check when a box seems sluggish — high 'used' with low 'available' is a real problem; high cache usage generally isn't.",
+    "examples": [
+      "free -h"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-lscpu",
+    "category": "System Monitoring",
+    "title": "lscpu / nproc — CPU information",
+    "summary": "Shows CPU architecture, core/thread counts, and model details.",
+    "when": "Right-sizing worker/thread counts for an app, or confirming what hardware you're actually running on.",
+    "examples": [
+      "lscpu",
+      "nproc   # number of usable processing units"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-vmstat",
+    "category": "System Monitoring",
+    "title": "vmstat / iostat — performance counters",
+    "summary": "vmstat reports memory, swap, and CPU stats over time; iostat focuses on per-device disk I/O.",
+    "when": "Diagnosing whether a slow box is CPU-bound, memory-bound, or waiting on disk I/O.",
+    "examples": [
+      "vmstat 1 5              # 5 reports, 1 second apart",
+      "iostat -xz 1            # extended per-device I/O stats"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "sys-dmesg",
+    "category": "System Monitoring",
+    "title": "dmesg — kernel ring buffer",
+    "summary": "Shows kernel-level messages: hardware events, driver issues, and the classic OOM-killer log entries.",
+    "when": "A process died mysteriously with no application-level error — check dmesg for an out-of-memory kill.",
+    "examples": [
+      "dmesg | tail -20",
+      "dmesg | grep -i 'out of memory'"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "disk-df",
+    "category": "Disk & Filesystem",
+    "title": "df — filesystem disk usage",
+    "summary": "Shows used/free space per mounted filesystem.",
+    "when": "Always one of the first three commands to run when a server is misbehaving — a full disk breaks almost everything.",
+    "examples": [
+      "df -h",
+      "df -i          # inode usage — a disk can be 'full' on inodes even with free space",
+      "watch -n 5 'df -h /'   # live-monitor"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "disk-du",
+    "category": "Disk & Filesystem",
+    "title": "du — directory space usage",
+    "summary": "Shows how much space a directory tree (or specific files) is actually using.",
+    "when": "Once df shows a full disk, du finds which directory is the actual culprit.",
+    "examples": [
+      "du -sh /var/log/*",
+      "du -sh /home/* | sort -rh | head -10   # biggest directories, largest first",
+      "find . -type f -exec du -h {} + | sort -rh | head -10   # biggest individual files"
+    ],
+    "alternatives": "ncdu — interactive, much faster to explore visually; not installed by default",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "disk-lsblk-blkid",
+    "category": "Disk & Filesystem",
+    "title": "lsblk / blkid / fdisk -l — inspect disks",
+    "summary": "Lists block devices, partitions, filesystem types, and UUIDs.",
+    "when": "Before partitioning a new disk, or confirming which device a newly attached volume actually showed up as.",
+    "examples": [
+      "lsblk -f",
+      "blkid              # UUIDs and filesystem types",
+      "sudo fdisk -l      # partition table detail"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "disk-mkfs-mount",
+    "category": "Disk & Filesystem",
+    "title": "mkfs / mount / umount — format & attach storage",
+    "summary": "mkfs formats a partition with a filesystem; mount attaches it to the directory tree; umount detaches it.",
+    "when": "Attaching a new cloud volume or external drive and making it usable.",
+    "examples": [
+      "sudo mkfs.ext4 /dev/sdb1",
+      "sudo mount /dev/sdb1 /mnt/data",
+      "sudo umount /mnt/data",
+      "echo '/dev/sdb1  /mnt/data  ext4  defaults  0  2' | sudo tee -a /etc/fstab   # persist across reboots"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "disk-swap",
+    "category": "Disk & Filesystem",
+    "title": "Swap file setup",
+    "summary": "Creates a swap file so the kernel can page out memory when RAM is exhausted, instead of killing processes outright.",
+    "when": "Small cloud instances with limited RAM — a swap file is cheap insurance against OOM kills.",
+    "examples": [
+      "sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile",
+      "sudo mkswap /swapfile && sudo swapon /swapfile",
+      "echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "lvm-setup",
+    "category": "LVM (Logical Volume Manager)",
+    "title": "pvcreate → vgcreate → lvcreate — build a logical volume",
+    "summary": "LVM stacks physical disks (PVs) into a pooled volume group (VG), then carves out flexible logical volumes (LVs) that can be resized on demand.",
+    "when": "Anywhere you want storage that can grow later without repartitioning — the standard approach for database or application data volumes.",
+    "examples": [
+      "sudo pvcreate /dev/sdb /dev/sdc",
+      "sudo vgcreate data_vg /dev/sdb /dev/sdc",
+      "sudo lvcreate -L 50G -n db_lv data_vg",
+      "sudo mkfs.ext4 /dev/data_vg/db_lv"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "lvm-extend",
+    "category": "LVM (Logical Volume Manager)",
+    "title": "lvextend + resize2fs/xfs_growfs — grow a volume live",
+    "summary": "Extends a logical volume's size, then grows the filesystem on top of it to match — usually without unmounting.",
+    "when": "A volume is filling up and you need more space without downtime.",
+    "examples": [
+      "sudo lvextend -L +10G /dev/data_vg/db_lv",
+      "sudo resize2fs /dev/data_vg/db_lv   # ext4",
+      "sudo xfs_growfs /mnt/data           # XFS"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "lvm-snapshot",
+    "category": "LVM (Logical Volume Manager)",
+    "title": "lvcreate -s — snapshots",
+    "summary": "Creates a point-in-time, copy-on-write snapshot of a logical volume.",
+    "when": "Taking a consistent backup of a database volume, or a safety net immediately before a risky upgrade.",
+    "examples": [
+      "sudo lvcreate -L 5G -s -n db_snapshot /dev/data_vg/db_lv",
+      "sudo lvconvert --merge /dev/data_vg/db_snapshot   # restore from it"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-ip",
+    "category": "Networking",
+    "title": "ip — interfaces, addresses & routes",
+    "summary": "The modern, unified tool for viewing and configuring network interfaces, IP addresses, and routing.",
+    "when": "Confirming a box's IP, checking whether an interface is up, or inspecting the routing table.",
+    "examples": [
+      "ip a                 # addresses on every interface",
+      "ip route show         # routing table",
+      "ip link show eth0     # interface state"
+    ],
+    "alternatives": "ifconfig / route — older tools, still around on many systems but deprecated in favor of ip",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-ping-trace",
+    "category": "Networking",
+    "title": "ping / traceroute / mtr — connectivity testing",
+    "summary": "ping checks basic reachability and latency; traceroute/mtr show the network path a packet takes hop by hop.",
+    "when": "Is the remote host even reachable, and if not, where along the path does it break?",
+    "examples": [
+      "ping -c 4 google.com",
+      "traceroute google.com",
+      "mtr google.com   # continuously-updating traceroute"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-dns",
+    "category": "Networking",
+    "title": "dig / nslookup / host — DNS lookups",
+    "summary": "Queries DNS records for a domain — A, MX, TXT, and more — optionally against a specific resolver.",
+    "when": "A site isn't resolving, or you need to confirm DNS propagation after a change.",
+    "examples": [
+      "dig example.com",
+      "dig example.com MX",
+      "dig @8.8.8.8 example.com   # query a specific resolver",
+      "host example.com"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-ports",
+    "category": "Networking",
+    "title": "ss / netstat / lsof — ports & connections",
+    "summary": "Shows which processes are listening on which ports, and what connections are currently open.",
+    "when": "A service isn't reachable — is it actually listening on the port you expect?",
+    "examples": [
+      "sudo ss -tulnp             # modern, preferred",
+      "sudo lsof -i :8080         # what's using port 8080",
+      "ss -t state established    # currently open connections"
+    ],
+    "alternatives": "netstat — the older tool ss replaced; still present on most systems",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-curl-wget",
+    "category": "Networking",
+    "title": "curl / wget — HTTP clients",
+    "summary": "curl and wget both fetch content over HTTP(S)/FTP; curl is more scriptable for APIs, wget is simpler for straight downloads (and resumable).",
+    "when": "Testing an API endpoint, downloading a file, or debugging what headers a server actually returns.",
+    "examples": [
+      "curl -I https://example.com                    # headers only",
+      "curl -X POST -H 'Content-Type: application/json' -d '{\"key\":\"value\"}' https://api.example.com",
+      "wget -c https://example.com/large.iso           # resume an interrupted download"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "net-ssh",
+    "category": "Networking",
+    "title": "ssh / scp / rsync — remote access & transfer",
+    "summary": "ssh gives a remote shell; scp copies files over SSH; rsync does the same but only transfers the diff, and can mirror or delete to match the source.",
+    "when": "Logging into a remote box, and moving files to/from it — rsync in particular for anything repeated or large.",
+    "examples": [
+      "ssh-keygen -t ed25519 && ssh-copy-id user@server   # set up passwordless login",
+      "scp app.tar.gz user@server:/opt/app/",
+      "rsync -avz --delete /var/www/ user@server:/var/www/   # mirror, deleting anything not in source"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fw-allow",
+    "category": "Firewall",
+    "title": "Allow a port through the firewall",
+    "summary": "Opens a TCP/UDP port to external traffic. The default front-end tool differs by distro family, though most now sit on top of nftables.",
+    "when": "After installing something like nginx or a custom API, and it's unreachable from outside despite the process listening locally.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact command per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu (ufw)",
+        "cmd": "sudo ufw allow 443/tcp && sudo ufw reload"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS (firewalld)",
+        "cmd": "sudo firewall-cmd --add-port=443/tcp --permanent && sudo firewall-cmd --reload"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro (nftables)",
+        "cmd": "sudo nft add rule inet filter input tcp dport 443 accept"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE (firewalld)",
+        "cmd": "sudo firewall-cmd --add-port=443/tcp --permanent && sudo firewall-cmd --reload"
+      }
+    ]
+  },
+  {
+    "id": "fw-status",
+    "category": "Firewall",
+    "title": "Check firewall status & rules",
+    "summary": "Shows whether the firewall is active and what rules are currently loaded.",
+    "when": "Before opening a port, or when diagnosing unexpected connectivity issues.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact command per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu (ufw)",
+        "cmd": "sudo ufw status verbose"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS (firewalld)",
+        "cmd": "sudo firewall-cmd --state && sudo firewall-cmd --list-all"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro (nftables)",
+        "cmd": "sudo nft list ruleset"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE (firewalld)",
+        "cmd": "sudo firewall-cmd --state && sudo firewall-cmd --list-all"
+      }
+    ]
+  },
+  {
+    "id": "fw-iptables",
+    "category": "Firewall",
+    "title": "iptables — direct rule management",
+    "summary": "The lower-level packet-filtering tool that ufw and firewalld both configure under the hood on many systems (increasingly nftables-backed).",
+    "when": "Fine-grained rules that the higher-level tools don't expose, or working on a minimal system with no front-end installed.",
+    "examples": [
+      "sudo iptables -L -n -v                          # list current rules",
+      "sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT",
+      "sudo iptables-save > /etc/iptables/rules.v4     # persist (Debian/Ubuntu path)"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "pkg-update",
+    "category": "Package Management",
+    "title": "Update package index & upgrade system",
+    "summary": "Refreshes the local package index, then upgrades installed packages to their latest available versions.",
+    "when": "Run this first before installing anything new, and regularly for security patches. Schedule on production servers since kernel/library upgrades can require a reboot.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact command per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu",
+        "cmd": "sudo apt update && sudo apt full-upgrade -y"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS",
+        "cmd": "sudo dnf upgrade --refresh -y"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro",
+        "cmd": "sudo pacman -Syu"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE",
+        "cmd": "sudo zypper refresh && sudo zypper update -y"
+      }
+    ]
+  },
+  {
+    "id": "pkg-install",
+    "category": "Package Management",
+    "title": "Install a package",
+    "summary": "Downloads and installs a package plus its dependencies from configured repositories.",
+    "when": "Whenever you need new software on a box.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact command per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu",
+        "cmd": "sudo apt install -y nginx"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS",
+        "cmd": "sudo dnf install -y nginx"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro",
+        "cmd": "sudo pacman -S nginx"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE",
+        "cmd": "sudo zypper install -y nginx"
+      }
+    ]
+  },
+  {
+    "id": "pkg-remove",
+    "category": "Package Management",
+    "title": "Remove a package",
+    "summary": "Uninstalls a package; the 'purge' variant where noted also removes its config files.",
+    "when": "Cleaning up software you no longer need.",
+    "examples": [
+      "# see the Cross-Distro Map tab for the exact command per distro"
+    ],
+    "alternatives": "",
+    "universal": false,
+    "variants": [
+      {
+        "distro": "debian",
+        "label": "Debian / Ubuntu",
+        "cmd": "sudo apt purge -y nginx && sudo apt autoremove -y"
+      },
+      {
+        "distro": "redhat",
+        "label": "RHEL / Fedora / CentOS",
+        "cmd": "sudo dnf remove -y nginx"
+      },
+      {
+        "distro": "arch",
+        "label": "Arch / Manjaro",
+        "cmd": "sudo pacman -Rns nginx"
+      },
+      {
+        "distro": "suse",
+        "label": "openSUSE",
+        "cmd": "sudo zypper remove -y nginx"
+      }
+    ]
+  },
+  {
+    "id": "pkg-search-query",
+    "category": "Package Management",
+    "title": "Search & inspect packages",
+    "summary": "Finds packages by keyword, and inspects what's installed or what a package provides — including low-level queries against the .deb/.rpm database directly.",
+    "when": "You know roughly what you need but not the exact package name, or you want to know which package owns a given file.",
+    "examples": [
+      "apt search mysql-client          # Debian/Ubuntu",
+      "dnf search mysql-client           # RHEL/Fedora",
+      "pacman -Ss mysql-client          # Arch",
+      "dpkg -l | grep nginx              # what's installed (Debian/Ubuntu)",
+      "rpm -qf /usr/sbin/nginx          # which package owns this file (RHEL family)"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "arch-tar",
+    "category": "Archiving & Compression",
+    "title": "tar — create & extract archives",
+    "summary": "Bundles a directory into a single archive file, optionally compressed with gzip/bzip2/xz.",
+    "when": "Backing up a config directory before an upgrade, or shipping a build artifact between servers.",
+    "examples": [
+      "tar -czvf backup.tar.gz /etc/nginx        # create, gzip-compressed",
+      "tar -xzvf backup.tar.gz -C /target/dir    # extract to a specific directory",
+      "tar -tzf backup.tar.gz                    # list contents without extracting",
+      "tar -czf backup-$(date +%Y%m%d).tar.gz /important/data"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "arch-gzip-zip",
+    "category": "Archiving & Compression",
+    "title": "gzip / zip / 7z — single-file & cross-platform compression",
+    "summary": "gzip compresses a single file in place; zip/unzip handle cross-platform archives (Windows-friendly); 7z gives the highest compression ratio.",
+    "when": "gzip for quick log compression, zip when sharing with non-Linux users, 7z when squeezing a large archive as small as possible.",
+    "examples": [
+      "gzip -9 file.txt              # max compression, single file",
+      "zip -r archive.zip directory/",
+      "7z a -mx=9 archive.7z data/   # maximum compression"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "search-find",
+    "category": "Search Operations",
+    "title": "find — filesystem search",
+    "summary": "Recursively searches a directory tree by name, size, modification time, permissions, owner, or more — and can act on matches directly.",
+    "when": "The most powerful search tool available; reach for it whenever a simple filename isn't enough.",
+    "examples": [
+      "find /var/log -name '*.log' -mtime +30 -size +100M   # old, large logs",
+      "find . -type f -empty                                 # empty files",
+      "find . -name '*.tmp' -delete",
+      "find . -name '*.conf' -exec cp {} /backup/ \\;         # find and copy in one shot"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "search-locate",
+    "category": "Search Operations",
+    "title": "locate — instant filename search",
+    "summary": "Searches a prebuilt database of filenames instead of walking the filesystem live, so it's much faster than find — but can be stale.",
+    "when": "You just need a filename fast and don't care about live accuracy; run updatedb first if the file was created recently.",
+    "examples": [
+      "locate nginx.conf",
+      "sudo updatedb   # refresh the database"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "search-which",
+    "category": "Search Operations",
+    "title": "which / whereis — locate a command",
+    "summary": "which shows the exact executable that would run for a command name; whereis also finds its man page and source.",
+    "when": "Confirming which version of a tool is actually on your PATH, especially with multiple installs (e.g. system Python vs. pyenv).",
+    "examples": [
+      "which python3",
+      "whereis nginx"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "shell-vars",
+    "category": "Shell & Scripting",
+    "title": "Variables & special parameters",
+    "summary": "Bash variables, command substitution, and the special positional/status parameters every script relies on.",
+    "when": "Any script beyond a single line needs these — especially $? for checking whether the previous command actually succeeded.",
+    "examples": [
+      "NAME=\"John\"; echo \"Hello, ${NAME}\"",
+      "COUNT=$(ls | wc -l)          # capture command output",
+      "$1 $2 $@   # positional arguments   |   $#  argument count   |   $?  exit code of last command"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "shell-cond-loop",
+    "category": "Shell & Scripting",
+    "title": "Conditionals & loops",
+    "summary": "if/elif/else for branching, for/while/until for iteration — the control flow backbone of any shell script.",
+    "when": "Any script that needs to check a condition (does this file exist?) or repeat an action across a list of items.",
+    "examples": [
+      "if [ -f /etc/nginx/nginx.conf ]; then echo \"exists\"; fi",
+      "for f in /var/log/*.log; do wc -l \"$f\"; done",
+      "while [ $count -lt 5 ]; do echo $count; ((count++)); done"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "shell-safety",
+    "category": "Shell & Scripting",
+    "title": "Script safety essentials",
+    "summary": "Options and patterns that turn a fragile script into one that fails loudly and safely instead of silently doing the wrong thing.",
+    "when": "Put this at the top of every script you intend to actually rely on.",
+    "examples": [
+      "#!/bin/bash",
+      "set -euo pipefail   # exit on error, on unset variables, and on pipeline failures",
+      "trap 'rm -f \"$tmpfile\"' EXIT   # guaranteed cleanup, even on early exit"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "shell-alias",
+    "category": "Shell & Scripting",
+    "title": "Aliases & functions (~/.bashrc)",
+    "summary": "Shortcuts and small reusable functions defined in your shell startup file.",
+    "when": "Speeding up repetitive commands, or adding a safety net like confirming before every rm.",
+    "examples": [
+      "alias ll='ls -la'",
+      "alias rm='rm -i'   # always confirm before deleting",
+      "mkcd() { mkdir -p \"$1\" && cd \"$1\"; }   # make a dir and cd into it in one command"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "edit-nano",
+    "category": "Text Editors",
+    "title": "nano — beginner-friendly terminal editor",
+    "summary": "A simple, modeless terminal text editor — you type directly with no separate 'insert mode' to remember. Shortcuts are shown on-screen at all times.",
+    "when": "Quick config edits when you don't want to think about editor modes — the most approachable default terminal editor on most distros.",
+    "examples": [
+      "nano /etc/hosts",
+      "nano +25 file.txt        # open directly at line 25",
+      "# Ctrl+O = save (WriteOut)  Ctrl+X = exit  Ctrl+K = cut line  Ctrl+U = paste  Ctrl+W = search"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "edit-vim",
+    "category": "Text Editors",
+    "title": "vim / vi — modal terminal editor",
+    "summary": "A modal editor: separate modes for navigating (Normal), typing (Insert), and issuing commands (Command-line). Steeper learning curve than nano, but far faster once the basics click.",
+    "when": "Editing over SSH on almost any Linux box — vi is installed virtually everywhere, even minimal containers — or once you want fast keyboard-only editing.",
+    "examples": [
+      "vim file.txt",
+      "i              # enter Insert mode to start typing",
+      "Esc            # back to Normal mode",
+      ":wq            # save and quit   |   :q!  quit without saving",
+      "dd             # delete (cut) the current line",
+      "yy then p      # copy (yank) the current line, then paste it",
+      "/searchterm    # search forward, n = next match, N = previous",
+      "u              # undo   |   Ctrl+r = redo"
+    ],
+    "alternatives": "emacs — the other classic modal-vs-modeless option; not installed by default on most distros",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-root",
+    "category": "Filesystem Hierarchy",
+    "title": "/ — the root directory",
+    "summary": "The top of the entire filesystem tree. Every other directory, partition, and mounted drive lives somewhere underneath it — there's no separate C:\\ / D:\\ like on Windows.",
+    "when": "Orienting yourself on a new box, or explaining why Linux has 'one tree' instead of drive letters.",
+    "examples": [
+      "ls -l /",
+      "tree -L 1 /      # one-level overview (install 'tree' if it's missing)"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-bin-sbin",
+    "category": "Filesystem Hierarchy",
+    "title": "/bin & /sbin — essential binaries",
+    "summary": "/bin holds essential user commands (ls, cp, cat); /sbin holds essential admin binaries (fsck, reboot, ip). On modern distros both are usually symlinked into /usr/bin and /usr/sbin.",
+    "when": "Understanding why core commands still work in single-user/rescue mode, before other filesystems are mounted.",
+    "examples": [
+      "ls -l /bin | head",
+      "readlink -f /bin      # often -> usr/bin on modern distros"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-etc",
+    "category": "Filesystem Hierarchy",
+    "title": "/etc — system-wide configuration",
+    "summary": "Plain-text configuration for the system and every installed service lives here — fstab, passwd, ssh config, nginx.conf, and so on. No binaries live in /etc.",
+    "when": "The first place to look when you need to change how a service or the system behaves.",
+    "examples": [
+      "ls /etc/ssh/",
+      "cat /etc/fstab",
+      "cat /etc/os-release"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-home-root",
+    "category": "Filesystem Hierarchy",
+    "title": "/home & /root — user home directories",
+    "summary": "/home/<username> is where each regular user's personal files and dotfiles live. /root is specifically the superuser's home, kept separate so it's still reachable if /home fails to mount.",
+    "when": "Storing per-user config, SSH keys (~/.ssh), and personal files.",
+    "examples": [
+      "ls -la ~",
+      "echo $HOME",
+      "sudo ls -la /root"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-var",
+    "category": "Filesystem Hierarchy",
+    "title": "/var — variable data",
+    "summary": "Data that changes constantly while the system runs: logs (/var/log), package caches, mail spools, and in some setups, served web content (/var/www).",
+    "when": "Almost always the first place disk space gets eaten — check it first when df -h shows a full disk.",
+    "examples": [
+      "du -sh /var/* | sort -rh | head",
+      "ls /var/log/"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-tmp",
+    "category": "Filesystem Hierarchy",
+    "title": "/tmp — temporary files",
+    "summary": "World-writable scratch space for temporary files. Many distros clear it automatically on every reboot — it's often mounted as tmpfs (RAM), not real disk.",
+    "when": "Safe scratch space in scripts — never store anything here you need to persist.",
+    "examples": [
+      "mktemp        # create a uniquely named temp file safely",
+      "df -h /tmp"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-usr",
+    "category": "Filesystem Hierarchy",
+    "title": "/usr — user programs & the secondary hierarchy",
+    "summary": "The bulk of installed software lives here: /usr/bin (commands), /usr/lib (libraries), /usr/share (docs, icons, man pages). Historically meant to be shareable and read-only across machines.",
+    "when": "Where most package managers actually install files, even though /bin now often just points here.",
+    "examples": [
+      "ls /usr/bin | wc -l",
+      "ls /usr/share/doc | head"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-opt",
+    "category": "Filesystem Hierarchy",
+    "title": "/opt — optional/third-party software",
+    "summary": "Self-contained, often commercial or manually-installed software that doesn't follow the standard /usr layout — each package typically gets its own subdirectory.",
+    "when": "Installing something like a vendor agent, a JetBrains IDE, or any tarball-distributed app that isn't from your package manager.",
+    "examples": [
+      "ls /opt/"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-lib",
+    "category": "Filesystem Hierarchy",
+    "title": "/lib, /lib64 — shared libraries",
+    "summary": "Shared libraries (.so files) needed by the binaries in /bin and /sbin to run. The kernel modules directory (/lib/modules) also lives here.",
+    "when": "Chasing a 'library not found' error, or checking which kernel modules ship for the running kernel.",
+    "examples": [
+      "ls /lib/modules/$(uname -r) | head",
+      "ldd /bin/ls      # show which shared libraries a binary needs"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-proc-sys",
+    "category": "Filesystem Hierarchy",
+    "title": "/proc & /sys — virtual kernel filesystems",
+    "summary": "Neither stores real files on disk — the kernel generates their contents on the fly to expose live process info (/proc) and kernel/hardware/device settings (/sys).",
+    "when": "Reading live system state, or tuning kernel/device behavior at runtime.",
+    "examples": [
+      "cat /proc/meminfo",
+      "cat /proc/1/status         # live info for PID 1",
+      "ls /sys/class/net/         # network interfaces known to the kernel"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-dev",
+    "category": "Filesystem Hierarchy",
+    "title": "/dev — device files",
+    "summary": "Every piece of hardware the kernel knows about is represented as a special device file here — disks (/dev/sda), terminals, random-number sources, and more.",
+    "when": "Referencing a raw disk before partitioning it, or piping data through /dev/null or /dev/urandom.",
+    "examples": [
+      "ls -l /dev/sd*",
+      "cat /dev/null              # the classic 'discard everything' device",
+      "head -c 16 /dev/urandom | xxd"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-boot",
+    "category": "Filesystem Hierarchy",
+    "title": "/boot — bootloader & kernel files",
+    "summary": "Holds the Linux kernel image, initramfs, and GRUB's configuration — everything needed to boot the machine before the rest of the filesystem is even mounted.",
+    "when": "Diagnosing a system that won't boot, or checking which kernel versions are installed.",
+    "examples": [
+      "ls /boot/",
+      "cat /boot/grub2/grub.cfg   # or /boot/grub/grub.cfg on some distros"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-mnt-media",
+    "category": "Filesystem Hierarchy",
+    "title": "/mnt & /media — mount points",
+    "summary": "Both are conventional, empty attachment points for filesystems you mount. /media is typically used by desktop environments for auto-mounted USB drives and discs; /mnt is the traditional spot for a sysadmin's manual, temporary mount.",
+    "when": "Attaching an extra disk, USB drive, or NFS share without disturbing anything else.",
+    "examples": [
+      "sudo mount /dev/sdb1 /mnt",
+      "ls /media/$USER/           # typical desktop auto-mount location"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  },
+  {
+    "id": "fs-srv-run",
+    "category": "Filesystem Hierarchy",
+    "title": "/srv & /run — service data & runtime state",
+    "summary": "/srv is where data served by this machine (web/FTP content) conventionally lives, though many distros still default web content to /var/www. /run holds runtime data that shouldn't survive a reboot — PID files, sockets — and is mounted as tmpfs.",
+    "when": "Finding a service's live PID/socket files (/run) versus where its served content conventionally belongs (/srv).",
+    "examples": [
+      "ls /run/",
+      "ls /srv/"
+    ],
+    "alternatives": "",
+    "universal": true,
+    "variants": []
+  }
+]

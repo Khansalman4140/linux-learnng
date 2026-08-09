@@ -1,0 +1,2449 @@
+[
+  {
+    "id": "p1",
+    "category": "System Info & Auditing",
+    "question": "How would you find all files larger than 100MB in a directory and its subdirectories?",
+    "answer": "Use the find command: -type f: Finds only files. -size +100M: Specifies files larger than 100MB.",
+    "code": [
+      "find /path/to/directory -type f -size +100M"
+    ]
+  },
+  {
+    "id": "p2",
+    "category": "Users, Groups & Access",
+    "question": "What does the command chmod 755 file do?",
+    "answer": "Changes the file's permissions to 755. 7: Full permission for the owner (read, write, execute). 5: Read and execute for group and others. Syntax breakdown: r = 4, w = 2, x = 1 -> rwx (7), r-x (5)",
+    "code": []
+  },
+  {
+    "id": "p3",
+    "category": "Logging & Log Management",
+    "question": "How do you recursively delete all .log files in a directory?",
+    "answer": "-name \"*.log\": Matches files with .log extension. -type f: Targets only files. -delete: Deletes the files found.",
+    "code": [
+      "find /path/to/directory -name \"*.log\" -type f -delete"
+    ]
+  },
+  {
+    "id": "p4",
+    "category": "Backup & Restore",
+    "question": "How do you create a tarball of /var/log and compress it with gzip?",
+    "answer": "-c: Creates a tarball. -z: Compresses using gzip. -v: Verbose output. -f logs.tar.gz: Specifies the tarball file name.",
+    "code": [
+      "tar -czvf logs.tar.gz /var/log"
+    ]
+  },
+  {
+    "id": "p5",
+    "category": "Networking",
+    "question": "How do you troubleshoot a network issue where a server is unreachable?",
+    "answer": "Check network connectivity: Verify DNS resolution: Check routes: Verify firewall settings: Test specific port availability:",
+    "code": [
+      "ping <server_ip>",
+      "nslookup <server_name>",
+      "ip route",
+      "sudo iptables -L",
+      "nc -zv <server_ip> <port>"
+    ]
+  },
+  {
+    "id": "p6",
+    "category": "Networking",
+    "question": "How do you permanently assign an IP address in Linux?",
+    "answer": "Edit the network configuration file: For RHEL/CentOS: Add or update: Restart the network service:",
+    "code": [
+      "vi /etc/sysconfig/network-scripts/ifcfg-eth0",
+      "IPADDR=192.168.1.100",
+      "NETMASK=255.255.255.0",
+      "GATEWAY=192.168.1.1",
+      "sudo systemctl restart network"
+    ]
+  },
+  {
+    "id": "p7",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you identify a process consuming high CPU?",
+    "answer": "Sort by CPU usage by pressing Shift + P. Alternatively, use:",
+    "code": [
+      "ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head"
+    ]
+  },
+  {
+    "id": "p8",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you monitor disk I/O in real-time?",
+    "answer": "-x: Shows extended statistics. 2: Refreshes every 2 seconds.",
+    "code": [
+      "iostat -x 2"
+    ]
+  },
+  {
+    "id": "p9",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you kill a process by its name?",
+    "answer": "To verify:",
+    "code": [
+      "pkill <process_name>",
+      "pgrep <process_name>"
+    ]
+  },
+  {
+    "id": "p10",
+    "category": "System Info & Auditing",
+    "question": "How do you list all services and their statuses?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "systemctl list-units --type=service"
+    ]
+  },
+  {
+    "id": "p11",
+    "category": "SSH & Firewall",
+    "question": "How do you set up a basic firewall rule to allow SSH traffic?",
+    "answer": "Check the status:",
+    "code": [
+      "sudo ufw allow ssh",
+      "sudo ufw status"
+    ]
+  },
+  {
+    "id": "p12",
+    "category": "Logging & Log Management",
+    "question": "How do you check for unauthorized access attempts on your server?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo cat /var/log/auth.log | grep \"Failed password\""
+    ]
+  },
+  {
+    "id": "p13",
+    "category": "Scripting & Automation",
+    "question": "Write a script to check if a file exists and display its permissions.",
+    "answer": "Usage: ./script.sh filename",
+    "code": [
+      "#!/bin/bash",
+      "FILE=$1",
+      "if [ -e \"$FILE\" ]; then",
+      "echo \"File exists.\"",
+      "ls -l \"$FILE\" | awk '{print $1}'",
+      "else",
+      "echo \"File does not exist.\"",
+      "fi"
+    ]
+  },
+  {
+    "id": "p14",
+    "category": "Scripting & Automation",
+    "question": "How would you write a script to archive logs older than 7 days?",
+    "answer": "-mtime +7: Finds files older than 7 days. -exec: Executes tar to archive and rm to delete.",
+    "code": [
+      "#!/bin/bash",
+      "find /var/log -type f -mtime +7 -exec tar -rvf old_logs.tar {} \\; -exec rm {} \\;"
+    ]
+  },
+  {
+    "id": "p15",
+    "category": "Users, Groups & Access",
+    "question": "How do you add a new user with a specific home directory?",
+    "answer": "-m: Creates the home directory. -d: Specifies the custom directory.",
+    "code": [
+      "sudo useradd -m -d /custom/home/username username"
+    ]
+  },
+  {
+    "id": "p16",
+    "category": "Users, Groups & Access",
+    "question": "How do you change the default shell for a user?",
+    "answer": "Verify with:",
+    "code": [
+      "sudo usermod -s /bin/bash username",
+      "cat /etc/passwd | grep username"
+    ]
+  },
+  {
+    "id": "p17",
+    "category": "Disk, Filesystem & LVM",
+    "question": "What steps would you take to troubleshoot a slow server?",
+    "answer": "Check CPU usage: Analyze disk usage: Inspect running processes: Check I/O operations: Verify memory usage:",
+    "code": [
+      "top",
+      "df -h",
+      "ps aux --sort=-%cpu | head",
+      "iostat -x 2",
+      "free -m"
+    ]
+  },
+  {
+    "id": "p18",
+    "category": "System Info & Auditing",
+    "question": "How do you resolve a \"permission denied\" error for a script?",
+    "answer": "Check file permissions: Add execute permission:",
+    "code": [
+      "ls -l script.sh",
+      "chmod +x script.sh"
+    ]
+  },
+  {
+    "id": "p19",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you extend a mounted LVM partition?",
+    "answer": "Increase the logical volume: Resize the filesystem:",
+    "code": [
+      "sudo lvextend -L +10G /dev/mapper/vol_group-lv_name",
+      "sudo resize2fs /dev/mapper/vol_group-lv_name"
+    ]
+  },
+  {
+    "id": "p20",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you find the top 10 largest files in a directory?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "find /path/to/dir -type f -exec du -h {} + | sort -rh | head -n 10"
+    ]
+  },
+  {
+    "id": "p21",
+    "category": "Backup & Restore",
+    "question": "How do you back up a directory using rsync?",
+    "answer": "-a: Archive mode. -v: Verbose output.",
+    "code": [
+      "rsync -av /source/directory /destination/directory"
+    ]
+  },
+  {
+    "id": "p22",
+    "category": "Backup & Restore",
+    "question": "How do you restore files from a tar backup?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tar -xvf backup.tar -C /restore/path"
+    ]
+  },
+  {
+    "id": "p23",
+    "category": "Logging & Log Management",
+    "question": "How do you rotate logs manually?",
+    "answer": "Use logrotate:",
+    "code": [
+      "sudo logrotate /etc/logrotate.conf --force"
+    ]
+  },
+  {
+    "id": "p24",
+    "category": "Logging & Log Management",
+    "question": "How do you view the last 50 lines of a log file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tail -n 50 /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p25",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you check which kernel modules are currently loaded?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsmod"
+    ]
+  },
+  {
+    "id": "p26",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you load a kernel module manually?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo modprobe <module_name>"
+    ]
+  },
+  {
+    "id": "p27",
+    "category": "Users, Groups & Access",
+    "question": "How do you lock a user account?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo passwd -l username"
+    ]
+  },
+  {
+    "id": "p28",
+    "category": "Users, Groups & Access",
+    "question": "How do you check the groups a user belongs to?",
+    "answer": "groups username",
+    "code": []
+  },
+  {
+    "id": "p29",
+    "category": "System Info & Auditing",
+    "question": "How do you check the installed Linux distribution?",
+    "answer": "lsb_release -a Or:",
+    "code": [
+      "cat /etc/os-release"
+    ]
+  },
+  {
+    "id": "p30",
+    "category": "Package Management",
+    "question": "How do you list installed packages in RHEL/CentOS?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "yum list installed"
+    ]
+  },
+  {
+    "id": "p31",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you list all running virtual machines in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh list"
+    ]
+  },
+  {
+    "id": "p32",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you create a virtual machine in VirtualBox from the command line?",
+    "answer": "VBoxManage createvm --name VMName --register",
+    "code": []
+  },
+  {
+    "id": "p33",
+    "category": "Docker",
+    "question": "How do you check running Docker containers?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker ps"
+    ]
+  },
+  {
+    "id": "p34",
+    "category": "Kubernetes",
+    "question": "How do you restart a Kubernetes pod?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl rollout restart deployment <deployment_name>"
+    ]
+  },
+  {
+    "id": "p35",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you troubleshoot if a Linux system fails to boot?",
+    "answer": "Boot into recovery mode or single-user mode. Check logs in /var/log/boot.log or /var/log/messages. Verify the GRUB configuration: Check disk integrity: Reinstall GRUB if required: grub2-install /dev/sdX",
+    "code": [
+      "cat /boot/grub2/grub.cfg",
+      "fsck /dev/sdX"
+    ]
+  },
+  {
+    "id": "p36",
+    "category": "Process & Performance Monitoring",
+    "question": "What is the role of the init system in Linux?",
+    "answer": "The init system is the first process started by the kernel after booting. It initializes the system by starting necessary services and managing runlevels (or targets in systemd).",
+    "code": []
+  },
+  {
+    "id": "p37",
+    "category": "System Info & Auditing",
+    "question": "How do you check the open ports on a Linux server?",
+    "answer": "Or using ss:",
+    "code": [
+      "sudo netstat -tuln",
+      "ss -tuln"
+    ]
+  },
+  {
+    "id": "p38",
+    "category": "Networking",
+    "question": "How do you add a persistent static route in Linux?",
+    "answer": "Edit the network configuration file: RHEL/CentOS: Add: 192.168.2.0/24 via 192.168.1.1 dev eth0 Restart the network service:",
+    "code": [
+      "vi /etc/sysconfig/network-scripts/route-eth0",
+      "sudo systemctl restart network"
+    ]
+  },
+  {
+    "id": "p39",
+    "category": "Package Management",
+    "question": "How do you list all installed packages on an Ubuntu system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "dpkg --get-selections"
+    ]
+  },
+  {
+    "id": "p40",
+    "category": "Package Management",
+    "question": "How do you remove a package along with its configuration files in Debian/Ubuntu?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo apt-get purge <package_name>"
+    ]
+  },
+  {
+    "id": "p41",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you check for disk usage by each directory in the current path?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "du -sh *"
+    ]
+  },
+  {
+    "id": "p42",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you create and mount an ext4 filesystem?",
+    "answer": "Create the filesystem: Mount the filesystem:",
+    "code": [
+      "mkfs.ext4 /dev/sdX",
+      "mount /dev/sdX /mnt"
+    ]
+  },
+  {
+    "id": "p43",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you find out which process is using the most memory?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ps aux --sort=-%mem | head"
+    ]
+  },
+  {
+    "id": "p44",
+    "category": "Networking",
+    "question": "How do you monitor live network traffic on an interface?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo tcpdump -i eth0"
+    ]
+  },
+  {
+    "id": "p45",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you change the priority of a running process?",
+    "answer": "Use the renice command: 10: New priority value.",
+    "code": [
+      "sudo renice -n 10 -p <PID>"
+    ]
+  },
+  {
+    "id": "p46",
+    "category": "System Info & Auditing",
+    "question": "How do you restart a failed systemd service?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo systemctl restart <service_name>"
+    ]
+  },
+  {
+    "id": "p47",
+    "category": "SSH & Firewall",
+    "question": "How do you generate an SSH key pair?",
+    "answer": "-t rsa: Specifies the key type. -b 4096: Sets the key length.",
+    "code": [
+      "ssh-keygen -t rsa -b 4096 -C \"your_email@example.com\""
+    ]
+  },
+  {
+    "id": "p48",
+    "category": "SSH & Firewall",
+    "question": "How do you prevent a user from logging in via SSH?",
+    "answer": "Add the user to /etc/ssh/sshd_config: Restart the SSH service:",
+    "code": [
+      "DenyUsers username",
+      "sudo systemctl restart sshd"
+    ]
+  },
+  {
+    "id": "p49",
+    "category": "Logging & Log Management",
+    "question": "How do you find specific error messages in a log file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "grep \"ERROR\" /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p50",
+    "category": "Logging & Log Management",
+    "question": "How do you monitor a log file in real-time?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tail -f /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p51",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you check the current Linux kernel version?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "uname -r"
+    ]
+  },
+  {
+    "id": "p52",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you remove a kernel module?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo rmmod <module_name>"
+    ]
+  },
+  {
+    "id": "p53",
+    "category": "Users, Groups & Access",
+    "question": "How do you create a group and add a user to it?",
+    "answer": "Create the group: Add the user:",
+    "code": [
+      "sudo groupadd groupname",
+      "sudo usermod -aG groupname username"
+    ]
+  },
+  {
+    "id": "p54",
+    "category": "Users, Groups & Access",
+    "question": "How do you delete a user and their home directory?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo userdel -r username"
+    ]
+  },
+  {
+    "id": "p55",
+    "category": "Scripting & Automation",
+    "question": "Write a script to print the number of files in a directory.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "DIR=$1",
+      "if [ -d \"$DIR\" ]; then",
+      "echo \"Number of files in $DIR: $(ls -1 $DIR | wc -l)\"",
+      "else",
+      "echo \"$DIR is not a directory.\"",
+      "fi"
+    ]
+  },
+  {
+    "id": "p56",
+    "category": "SSH & Firewall",
+    "question": "How do you test if a specific port on a remote server is open?",
+    "answer": "-z: Scans without sending data. -v: Enables verbose output.",
+    "code": [
+      "nc -zv <server_ip> <port>"
+    ]
+  },
+  {
+    "id": "p57",
+    "category": "Networking",
+    "question": "How do you flush the DNS cache in Linux?",
+    "answer": "For systemd-resolved: Verify:",
+    "code": [
+      "sudo systemd-resolve --flush-caches",
+      "sudo systemd-resolve --statistics"
+    ]
+  },
+  {
+    "id": "p58",
+    "category": "System Info & Auditing",
+    "question": "How do you check which services are enabled to start at boot?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "systemctl list-unit-files --type=service | grep enabled"
+    ]
+  },
+  {
+    "id": "p59",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you stop a service and ensure it doesn't start at boot?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo systemctl stop <service_name>",
+      "sudo systemctl disable <service_name>"
+    ]
+  },
+  {
+    "id": "p60",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you check memory usage in Linux?",
+    "answer": "Or using top or htop for a real-time view.",
+    "code": [
+      "free -m"
+    ]
+  },
+  {
+    "id": "p61",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you identify zombie processes?",
+    "answer": "A zombie process will have a status of Z.",
+    "code": [
+      "ps aux | grep 'Z'"
+    ]
+  },
+  {
+    "id": "p62",
+    "category": "Scripting & Automation",
+    "question": "Write a script to monitor disk usage and send an email alert if usage exceeds 80%.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "THRESHOLD=80",
+      "USAGE=$(df -h / | grep -v Filesystem | awk '{print $5}' | sed 's/%//')",
+      "if [ \"$USAGE\" -gt \"$THRESHOLD\" ]; then",
+      "echo \"Disk usage is at ${USAGE}% on $(hostname)\" | mail -s \"Disk Usage Alert\" user@example.com",
+      "fi"
+    ]
+  },
+  {
+    "id": "p63",
+    "category": "Scripting & Automation",
+    "question": "Write a script to check if a service is running and restart it if it's not.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "SERVICE=nginx",
+      "if ! systemctl is-active --quiet $SERVICE; then",
+      "systemctl restart $SERVICE",
+      "echo \"$SERVICE was down and has been restarted.\"",
+      "else",
+      "echo \"$SERVICE is running.\"",
+      "fi"
+    ]
+  },
+  {
+    "id": "p64",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you unmount a busy filesystem?",
+    "answer": "Identify processes using the filesystem: Kill those processes: Unmount the filesystem:",
+    "code": [
+      "lsof | grep /path/to/mount",
+      "kill -9 <PID>",
+      "sudo umount /path/to/mount"
+    ]
+  },
+  {
+    "id": "p65",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you create a swap file?",
+    "answer": "Create the file: Set permissions: Set up the swap space: Make it persistent:",
+    "code": [
+      "sudo dd if=/dev/zero of=/swapfile bs=1G count=2",
+      "sudo chmod 600 /swapfile",
+      "sudo mkswap /swapfile",
+      "sudo swapon /swapfile",
+      "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab"
+    ]
+  },
+  {
+    "id": "p66",
+    "category": "Logging & Log Management",
+    "question": "How do you check for failed login attempts?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo grep \"Failed password\" /var/log/auth.log"
+    ]
+  },
+  {
+    "id": "p67",
+    "category": "SSH & Firewall",
+    "question": "How do you restrict a user to their home directory using SSH?",
+    "answer": "Edit /etc/ssh/sshd_config: Restart the SSH service:",
+    "code": [
+      "Match User username",
+      "ChrootDirectory /home/username",
+      "AllowTCPForwarding no",
+      "X11Forwarding no",
+      "sudo systemctl restart sshd"
+    ]
+  },
+  {
+    "id": "p68",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you take a snapshot of an LVM volume?",
+    "answer": "Create a snapshot: Mount the snapshot (optional):",
+    "code": [
+      "sudo lvcreate --size 1G --snapshot --name snap_name /dev/vol_group/lv_name",
+      "sudo mount /dev/vol_group/snap_name /mnt"
+    ]
+  },
+  {
+    "id": "p69",
+    "category": "Backup & Restore",
+    "question": "How do you schedule a daily backup with cron?",
+    "answer": "Edit the cron jobs: Add the job:",
+    "code": [
+      "crontab -e",
+      "0 2 * * * tar -czf /backup/$(date +%F).tar.gz /data"
+    ]
+  },
+  {
+    "id": "p70",
+    "category": "Logging & Log Management",
+    "question": "How do you compress log files older than 30 days?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "find /var/log -type f -mtime +30 -exec gzip {} \\;"
+    ]
+  },
+  {
+    "id": "p71",
+    "category": "Logging & Log Management",
+    "question": "How do you rotate logs for a custom application?",
+    "answer": "Create a logrotate configuration file: Add the configuration: daily rotate 7 compress missingok notifempty } Test the configuration:",
+    "code": [
+      "sudo vi /etc/logrotate.d/custom_app",
+      "/var/log/custom_app/*.log {",
+      "sudo logrotate -d /etc/logrotate.d/custom_app"
+    ]
+  },
+  {
+    "id": "p72",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you list all available kernel versions?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "dpkg --list | grep linux-image"
+    ]
+  },
+  {
+    "id": "p73",
+    "category": "Package Management",
+    "question": "How do you update the Linux kernel?",
+    "answer": "For Debian/Ubuntu:",
+    "code": [
+      "sudo apt-get update",
+      "sudo apt-get upgrade linux-image-$(uname -r)"
+    ]
+  },
+  {
+    "id": "p74",
+    "category": "Package Management",
+    "question": "How do you update all installed packages on a CentOS system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo yum update"
+    ]
+  },
+  {
+    "id": "p75",
+    "category": "Package Management",
+    "question": "How do you check dependencies for a package in Ubuntu?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "apt-cache depends <package_name>"
+    ]
+  },
+  {
+    "id": "p76",
+    "category": "Networking",
+    "question": "How do you configure a static IP address on a Linux server?",
+    "answer": "For RHEL/CentOS: Edit the network configuration file: Add or update: Restart the network:",
+    "code": [
+      "sudo vi /etc/sysconfig/network-scripts/ifcfg-eth0",
+      "BOOTPROTO=static",
+      "IPADDR=192.168.1.100",
+      "NETMASK=255.255.255.0",
+      "GATEWAY=192.168.1.1",
+      "DNS1=8.8.8.8",
+      "sudo systemctl restart network"
+    ]
+  },
+  {
+    "id": "p77",
+    "category": "Networking",
+    "question": "How do you check the default gateway on a Linux system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ip route | grep default"
+    ]
+  },
+  {
+    "id": "p78",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you find the parent process of a given process?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ps -o ppid= -p <PID>"
+    ]
+  },
+  {
+    "id": "p79",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you kill all processes owned by a specific user?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo pkill -u <username>"
+    ]
+  },
+  {
+    "id": "p80",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you generate a CPU usage report over time?",
+    "answer": "-u: CPU usage. 1 10: Sample every 1 second for 10 intervals.",
+    "code": [
+      "sar -u 1 10"
+    ]
+  },
+  {
+    "id": "p81",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you monitor real-time I/O usage per process?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "iotop"
+    ]
+  },
+  {
+    "id": "p82",
+    "category": "Scripting & Automation",
+    "question": "Write a script to display the top 5 largest files in a directory.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "du -ah $1 | sort -rh | head -n 5"
+    ]
+  },
+  {
+    "id": "p83",
+    "category": "Scripting & Automation",
+    "question": "Write a script to automate user creation and password assignment.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "USER=$1",
+      "PASS=$2",
+      "sudo useradd -m $USER",
+      "echo \"$USER:$PASS\" | sudo chpasswd",
+      "echo \"User $USER created with the given password.\""
+    ]
+  },
+  {
+    "id": "p84",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you repair a corrupted filesystem?",
+    "answer": "Unmount the filesystem: Run fsck:",
+    "code": [
+      "sudo umount /dev/sdX",
+      "sudo fsck -y /dev/sdX"
+    ]
+  },
+  {
+    "id": "p85",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you check the inode usage on a filesystem?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "df -i"
+    ]
+  },
+  {
+    "id": "p86",
+    "category": "SSH & Firewall",
+    "question": "How do you disable root login over SSH?",
+    "answer": "Edit the SSH configuration file: Update or add: Restart the SSH service:",
+    "code": [
+      "sudo vi /etc/ssh/sshd_config",
+      "PermitRootLogin no",
+      "sudo systemctl restart sshd"
+    ]
+  },
+  {
+    "id": "p87",
+    "category": "SSH & Firewall",
+    "question": "How do you configure a Linux firewall to allow only HTTP and SSH traffic?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo ufw allow ssh",
+      "sudo ufw allow http",
+      "sudo ufw enable"
+    ]
+  },
+  {
+    "id": "p88",
+    "category": "Backup & Restore",
+    "question": "How do you schedule a weekly backup of the /home directory?",
+    "answer": "Create a backup script: Add: Make the script executable: Add to cron: Add:",
+    "code": [
+      "vi /usr/local/bin/backup.sh",
+      "#!/bin/bash",
+      "tar -czf /backup/home_$(date +%F).tar.gz /home",
+      "chmod +x /usr/local/bin/backup.sh",
+      "crontab -e",
+      "0 3 * * 0 /usr/local/bin/backup.sh"
+    ]
+  },
+  {
+    "id": "p89",
+    "category": "Backup & Restore",
+    "question": "How do you restore files from a compressed tar archive?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tar -xvzf backup.tar.gz -C /restore/path"
+    ]
+  },
+  {
+    "id": "p90",
+    "category": "Logging & Log Management",
+    "question": "How do you clear logs without deleting the file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo truncate -s 0 /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p91",
+    "category": "Backup & Restore",
+    "question": "How do you archive logs older than 60 days?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "find /var/log -type f -mtime +60 -exec tar -rvf old_logs.tar {} \\; -exec rm {} \\;"
+    ]
+  },
+  {
+    "id": "p92",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you rebuild the initramfs image?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo dracut -f"
+    ]
+  },
+  {
+    "id": "p93",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you blacklist a kernel module?",
+    "answer": "Add the module name to /etc/modprobe.d/blacklist.conf: Regenerate the initramfs:",
+    "code": [
+      "echo \"blacklist <module_name>\" | sudo tee -a /etc/modprobe.d/blacklist.conf",
+      "sudo dracut -f"
+    ]
+  },
+  {
+    "id": "p94",
+    "category": "Package Management",
+    "question": "How do you check which package owns a specific file?",
+    "answer": "For Debian/Ubuntu: For RHEL/CentOS:",
+    "code": [
+      "dpkg -S /path/to/file",
+      "rpm -qf /path/to/file"
+    ]
+  },
+  {
+    "id": "p95",
+    "category": "Package Management",
+    "question": "How do you clean up cached package files in CentOS?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo yum clean all"
+    ]
+  },
+  {
+    "id": "p96",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you list available virtual machines in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh list --all"
+    ]
+  },
+  {
+    "id": "p97",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you take a snapshot of a running VM in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh snapshot-create-as <vm_name> <snapshot_name>"
+    ]
+  },
+  {
+    "id": "p98",
+    "category": "Docker",
+    "question": "How do you restart all Docker containers?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker restart $(docker ps -q)"
+    ]
+  },
+  {
+    "id": "p99",
+    "category": "Kubernetes",
+    "question": "How do you check the status of Kubernetes pods?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl get pods"
+    ]
+  },
+  {
+    "id": "p100",
+    "category": "System Info & Auditing",
+    "question": "How do you determine the Linux distribution and version?",
+    "answer": "lsb_release -a Or:",
+    "code": [
+      "cat /etc/os-release"
+    ]
+  },
+  {
+    "id": "p101",
+    "category": "Networking",
+    "question": "How do you test network connectivity using ping and set a timeout?",
+    "answer": "-c 4: Sends 4 packets. -W 2: Sets a timeout of 2 seconds.",
+    "code": [
+      "ping -c 4 -W 2 <host>"
+    ]
+  },
+  {
+    "id": "p102",
+    "category": "Networking",
+    "question": "How do you check active network connections on a system?",
+    "answer": "Or:",
+    "code": [
+      "netstat -an",
+      "ss -tunap"
+    ]
+  },
+  {
+    "id": "p103",
+    "category": "Package Management",
+    "question": "How do you schedule a process to run at a specific time using at?",
+    "answer": "Install at if not already available: Use the at command:",
+    "code": [
+      "sudo apt install at",
+      "echo \"service apache2 restart\" | at 02:00"
+    ]
+  },
+  {
+    "id": "p104",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you view the priority of a running process?",
+    "answer": "ni: Displays the process's nice value.",
+    "code": [
+      "ps -eo pid,ni,comm | grep <process_name>"
+    ]
+  },
+  {
+    "id": "p105",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you monitor memory usage for a specific process?",
+    "answer": "pmap: Displays memory map of a process.",
+    "code": [
+      "pmap <PID> | grep total"
+    ]
+  },
+  {
+    "id": "p106",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you find the top 5 CPU-consuming processes?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 5"
+    ]
+  },
+  {
+    "id": "p107",
+    "category": "Scripting & Automation",
+    "question": "Write a script to check if a directory exists and create it if not.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "DIR=$1",
+      "if [ ! -d \"$DIR\" ]; then",
+      "mkdir -p \"$DIR\"",
+      "echo \"Directory $DIR created.\"",
+      "else",
+      "echo \"Directory $DIR already exists.\"",
+      "fi"
+    ]
+  },
+  {
+    "id": "p108",
+    "category": "Scripting & Automation",
+    "question": "Write a script to calculate the factorial of a given number.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "factorial=1",
+      "for (( i=1; i<=$1; i++ ))",
+      "do",
+      "factorial=$((factorial * i))",
+      "done",
+      "echo \"Factorial of $1 is $factorial\""
+    ]
+  },
+  {
+    "id": "p109",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you display disk usage for a specific directory in a human-readable format?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "du -sh /path/to/directory"
+    ]
+  },
+  {
+    "id": "p110",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you check for filesystem errors on a specific partition?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo fsck /dev/sdX"
+    ]
+  },
+  {
+    "id": "p111",
+    "category": "Users, Groups & Access",
+    "question": "How do you enforce password expiration for a user?",
+    "answer": "-M 30: Sets the maximum number of days before password expiration.",
+    "code": [
+      "sudo chage -M 30 username"
+    ]
+  },
+  {
+    "id": "p112",
+    "category": "SSH & Firewall",
+    "question": "How do you set up a firewall rule to block all incoming traffic except SSH?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo ufw default deny incoming",
+      "sudo ufw allow ssh",
+      "sudo ufw enable"
+    ]
+  },
+  {
+    "id": "p113",
+    "category": "Backup & Restore",
+    "question": "How do you compress and back up a MySQL database?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "mysqldump -u root -p database_name | gzip > database_backup.sql.gz"
+    ]
+  },
+  {
+    "id": "p114",
+    "category": "Backup & Restore",
+    "question": "How do you restore a database from a compressed backup?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "gunzip < database_backup.sql.gz | mysql -u root -p database_name"
+    ]
+  },
+  {
+    "id": "p115",
+    "category": "Logging & Log Management",
+    "question": "How do you view only the last 10 lines of multiple log files?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tail -n 10 /var/log/*.log"
+    ]
+  },
+  {
+    "id": "p116",
+    "category": "Logging & Log Management",
+    "question": "How do you delete log files older than 90 days?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "find /var/log -type f -mtime +90 -exec rm -f {} \\;"
+    ]
+  },
+  {
+    "id": "p117",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you enable or disable a kernel module at runtime?",
+    "answer": "Enable: Disable:",
+    "code": [
+      "sudo modprobe <module_name>",
+      "sudo rmmod <module_name>"
+    ]
+  },
+  {
+    "id": "p118",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you check the kernel boot parameters?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "cat /proc/cmdline"
+    ]
+  },
+  {
+    "id": "p119",
+    "category": "Package Management",
+    "question": "How do you list all available updates for an Ubuntu system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo apt list --upgradable"
+    ]
+  },
+  {
+    "id": "p120",
+    "category": "Package Management",
+    "question": "How do you install a package from a .rpm file in CentOS?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo rpm -ivh package.rpm"
+    ]
+  },
+  {
+    "id": "p121",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you shut down a running VM in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh shutdown <vm_name>"
+    ]
+  },
+  {
+    "id": "p122",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you configure a network bridge for a VM in KVM?",
+    "answer": "Edit the network configuration file: Add bridge configuration:",
+    "code": [
+      "sudo vi /etc/sysconfig/network-scripts/ifcfg-br0",
+      "DEVICE=br0",
+      "TYPE=Bridge",
+      "BOOTPROTO=dhcp",
+      "ONBOOT=yes"
+    ]
+  },
+  {
+    "id": "p123",
+    "category": "Docker",
+    "question": "How do you check the logs of a specific Docker container?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker logs <container_id>"
+    ]
+  },
+  {
+    "id": "p124",
+    "category": "Docker",
+    "question": "How do you delete all stopped Docker containers?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker container prune"
+    ]
+  },
+  {
+    "id": "p125",
+    "category": "Users, Groups & Access",
+    "question": "How do you display the currently logged-in users?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "who"
+    ]
+  },
+  {
+    "id": "p126",
+    "category": "System Info & Auditing",
+    "question": "How do you set an environment variable permanently for a user?",
+    "answer": "Add the variable to the user's rc file: Reload the shell:",
+    "code": [
+      "echo \"export VAR_NAME=value\" >> ~/.bashrc",
+      "source ~/.bashrc"
+    ]
+  },
+  {
+    "id": "p127",
+    "category": "Logging & Log Management",
+    "question": "How do you troubleshoot if a specific port is not accessible on a server?",
+    "answer": "Check if the service is running: Verify if the port is open: Check firewall rules: Test connectivity using telnet or nc: telnet <server_ip> <port> Inspect logs for errors in /var/log.",
+    "code": [
+      "sudo systemctl status <service_name>",
+      "sudo netstat -tuln | grep <port>",
+      "sudo ufw status"
+    ]
+  },
+  {
+    "id": "p128",
+    "category": "Networking",
+    "question": "How do you configure DNS resolution in Linux?",
+    "answer": "Edit the /etc/resolv.conf file: Save and test using:",
+    "code": [
+      "nameserver 8.8.8.8",
+      "nameserver 8.8.4.4",
+      "nslookup google.com"
+    ]
+  },
+  {
+    "id": "p129",
+    "category": "System Info & Auditing",
+    "question": "How do you restart a service automatically if it crashes?",
+    "answer": "Create a systemd service file or edit an existing one: Add the following lines under [Service]: Reload systemd and enable the service:",
+    "code": [
+      "sudo vi /etc/systemd/system/<service_name>.service",
+      "Restart=always",
+      "RestartSec=5",
+      "sudo systemctl daemon-reload",
+      "sudo systemctl enable <service_name>"
+    ]
+  },
+  {
+    "id": "p130",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you check all processes owned by a specific user?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ps -u <username>"
+    ]
+  },
+  {
+    "id": "p131",
+    "category": "Networking",
+    "question": "How do you monitor network bandwidth usage in real-time?",
+    "answer": "Or:",
+    "code": [
+      "iftop -i <interface>",
+      "nload <interface>"
+    ]
+  },
+  {
+    "id": "p132",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you generate a CPU usage report for the past hour?",
+    "answer": "Replace HH:MM with the time range.",
+    "code": [
+      "sar -u -s HH:MM -e HH:MM"
+    ]
+  },
+  {
+    "id": "p133",
+    "category": "Scripting & Automation",
+    "question": "Write a script to check if a website is reachable.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "WEBSITE=$1",
+      "if curl -Is $WEBSITE | grep \"200 OK\"; then",
+      "echo \"$WEBSITE is reachable.\"",
+      "else",
+      "echo \"$WEBSITE is not reachable.\"",
+      "fi"
+    ]
+  },
+  {
+    "id": "p134",
+    "category": "Scripting & Automation",
+    "question": "Write a script to back up a directory and log the output.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "DIR=$1",
+      "BACKUP_DIR=\"/backup/$(date +%F)\"",
+      "mkdir -p $BACKUP_DIR",
+      "tar -czf $BACKUP_DIR/backup.tar.gz $DIR > /var/log/backup.log 2>&1",
+      "echo \"Backup completed. Log available at /var/log/backup.log.\""
+    ]
+  },
+  {
+    "id": "p135",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you add a new disk to an existing Linux system without rebooting?",
+    "answer": "Scan for new disks: Create a partition: Create a filesystem: Mount the partition:",
+    "code": [
+      "sudo partprobe",
+      "sudo fdisk /dev/sdX",
+      "sudo mkfs.ext4 /dev/sdX1",
+      "sudo mount /dev/sdX1 /mnt"
+    ]
+  },
+  {
+    "id": "p136",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you increase the size of an existing filesystem?",
+    "answer": "Extend the logical volume: Resize the filesystem:",
+    "code": [
+      "sudo lvextend -L +10G /dev/vol_group/lv_name",
+      "sudo resize2fs /dev/vol_group/lv_name"
+    ]
+  },
+  {
+    "id": "p137",
+    "category": "Logging & Log Management",
+    "question": "How do you enable auditing on a file?",
+    "answer": "Install auditd if not already available: Add a rule: Check logs:",
+    "code": [
+      "sudo apt install auditd",
+      "sudo auditctl -w /path/to/file -p rwxa -k file_audit",
+      "sudo ausearch -k file_audit"
+    ]
+  },
+  {
+    "id": "p138",
+    "category": "SSH & Firewall",
+    "question": "How do you disable password-based SSH authentication?",
+    "answer": "Edit /etc/ssh/sshd_config: Restart the SSH service:",
+    "code": [
+      "PasswordAuthentication no",
+      "sudo systemctl restart sshd"
+    ]
+  },
+  {
+    "id": "p139",
+    "category": "Backup & Restore",
+    "question": "How do you take an incremental backup with rsync?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "rsync -av --delete /source /destination"
+    ]
+  },
+  {
+    "id": "p140",
+    "category": "Backup & Restore",
+    "question": "How do you restore a specific file from a tar archive?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tar -xvzf backup.tar.gz path/to/file"
+    ]
+  },
+  {
+    "id": "p141",
+    "category": "Logging & Log Management",
+    "question": "How do you find the most frequent error in a log file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "grep \"ERROR\" /var/log/syslog | awk '{print $NF}' | sort | uniq -c | sort -nr | head -n 1"
+    ]
+  },
+  {
+    "id": "p142",
+    "category": "Logging & Log Management",
+    "question": "How do you configure centralized log management using rsyslog?",
+    "answer": "On the client, edit /etc/rsyslog.conf: Restart the rsyslog service:",
+    "code": [
+      "*.* @logserver_ip:514",
+      "sudo systemctl restart rsyslog"
+    ]
+  },
+  {
+    "id": "p143",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you verify kernel parameters in Linux?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sysctl -a"
+    ]
+  },
+  {
+    "id": "p144",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you temporarily modify a kernel parameter?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo sysctl -w net.ipv4.ip_forward=1"
+    ]
+  },
+  {
+    "id": "p145",
+    "category": "Package Management",
+    "question": "How do you search for a package using yum?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo yum search <package_name>"
+    ]
+  },
+  {
+    "id": "p146",
+    "category": "Package Management",
+    "question": "How do you install a package from a .deb file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo dpkg -i package.deb",
+      "sudo apt-get install -f"
+    ]
+  },
+  {
+    "id": "p147",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you clone a virtual machine in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virt-clone --original <vm_name> --name <new_vm_name> --file /var/lib/libvirt/images/new_vm.img"
+    ]
+  },
+  {
+    "id": "p148",
+    "category": "System Info & Auditing",
+    "question": "How do you check the virtualized environment of a Linux system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo dmidecode -s system-product-name"
+    ]
+  },
+  {
+    "id": "p149",
+    "category": "Docker",
+    "question": "How do you delete unused Docker images?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker image prune"
+    ]
+  },
+  {
+    "id": "p150",
+    "category": "Kubernetes",
+    "question": "How do you deploy a Kubernetes pod using a YAML file?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl apply -f pod.yaml"
+    ]
+  },
+  {
+    "id": "p151",
+    "category": "Networking",
+    "question": "How do you find the IP address of your Linux machine?",
+    "answer": "Or for a specific interface:",
+    "code": [
+      "ip addr show",
+      "ip addr show eth0"
+    ]
+  },
+  {
+    "id": "p152",
+    "category": "Networking",
+    "question": "How do you capture network packets on a specific interface?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo tcpdump -i eth0"
+    ]
+  },
+  {
+    "id": "p153",
+    "category": "System Info & Auditing",
+    "question": "How do you list all active and inactive services?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "systemctl list-units --type=service"
+    ]
+  },
+  {
+    "id": "p154",
+    "category": "System Info & Auditing",
+    "question": "How do you view the startup services and their statuses?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo systemctl list-unit-files --type=service"
+    ]
+  },
+  {
+    "id": "p155",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you analyze disk I/O performance?",
+    "answer": "-d: Displays device utilization. -x: Displays extended statistics.",
+    "code": [
+      "iostat -d -x 2"
+    ]
+  },
+  {
+    "id": "p156",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you display a summary of system performance?",
+    "answer": "vmstat 1 5 1 5: Collects data every second for 5 iterations.",
+    "code": []
+  },
+  {
+    "id": "p157",
+    "category": "Scripting & Automation",
+    "question": "Write a script to count the number of users currently logged in.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "echo \"Number of logged-in users: $(who | wc -l)\""
+    ]
+  },
+  {
+    "id": "p158",
+    "category": "Scripting & Automation",
+    "question": "Write a script to check disk usage and send an email alert if it exceeds 90%.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "THRESHOLD=90",
+      "USAGE=$(df -h / | grep / | awk '{print $5}' | sed 's/%//')",
+      "if [ \"$USAGE\" -gt \"$THRESHOLD\" ]; then",
+      "echo \"Disk usage is at ${USAGE}% on $(hostname)\" | mail -s \"Disk Usage Alert\" admin@example.com",
+      "fi"
+    ]
+  },
+  {
+    "id": "p159",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you remove a mount point that is in use?",
+    "answer": "Identify processes using the mount point: Kill the processes: Unmount:",
+    "code": [
+      "lsof | grep /mount/point",
+      "kill -9 <PID>",
+      "sudo umount /mount/point"
+    ]
+  },
+  {
+    "id": "p160",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you find disk partitions and their usage?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsblk"
+    ]
+  },
+  {
+    "id": "p161",
+    "category": "Users, Groups & Access",
+    "question": "How do you add a user to the sudo group?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo usermod -aG sudo username"
+    ]
+  },
+  {
+    "id": "p162",
+    "category": "System Info & Auditing",
+    "question": "How do you check for open ports on your system?",
+    "answer": "Or:",
+    "code": [
+      "sudo netstat -tuln",
+      "sudo ss -tuln"
+    ]
+  },
+  {
+    "id": "p163",
+    "category": "Backup & Restore",
+    "question": "How do you set up an automatic daily backup using cron?",
+    "answer": "Create a script: Add: Make it executable: Add to cron: Add:",
+    "code": [
+      "vi /usr/local/bin/daily_backup.sh",
+      "#!/bin/bash",
+      "tar -czf /backup/$(date +%F).tar.gz /data",
+      "chmod +x /usr/local/bin/daily_backup.sh",
+      "crontab -e",
+      "0 3 * * * /usr/local/bin/daily_backup.sh"
+    ]
+  },
+  {
+    "id": "p164",
+    "category": "Backup & Restore",
+    "question": "How do you restore files from an incremental backup?",
+    "answer": "Extract the full backup first: Extract the incremental backups in order:",
+    "code": [
+      "tar -xvzf full_backup.tar.gz -C /restore_path",
+      "tar -xvzf incremental_backup.tar.gz -C /restore_path"
+    ]
+  },
+  {
+    "id": "p165",
+    "category": "Logging & Log Management",
+    "question": "How do you monitor log files in real-time for multiple files?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "multitail /var/log/file1 /var/log/file2"
+    ]
+  },
+  {
+    "id": "p166",
+    "category": "Logging & Log Management",
+    "question": "How do you rotate logs for a specific application?",
+    "answer": "Create a logrotate config: Add: daily rotate 5 compress missingok notifempty } Test:",
+    "code": [
+      "sudo vi /etc/logrotate.d/app_name",
+      "/var/log/app_name/*.log {",
+      "sudo logrotate -d /etc/logrotate.d/app_name"
+    ]
+  },
+  {
+    "id": "p167",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you enable IP forwarding temporarily?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo sysctl -w net.ipv4.ip_forward=1"
+    ]
+  },
+  {
+    "id": "p168",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you list loaded kernel modules with descriptions?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsmod | column -t"
+    ]
+  },
+  {
+    "id": "p169",
+    "category": "Package Management",
+    "question": "How do you remove a package and its dependencies in Ubuntu?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo apt-get autoremove --purge <package_name>"
+    ]
+  },
+  {
+    "id": "p170",
+    "category": "Package Management",
+    "question": "How do you upgrade a specific package in CentOS?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo yum update <package_name>"
+    ]
+  },
+  {
+    "id": "p171",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you create a snapshot of a virtual machine in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh snapshot-create-as <vm_name> <snapshot_name>"
+    ]
+  },
+  {
+    "id": "p172",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you configure networking for a VM to use NAT in KVM?",
+    "answer": "Edit the virsh network configuration: Ensure the <forward mode='nat'/> tag is present.",
+    "code": [
+      "virsh net-edit default"
+    ]
+  },
+  {
+    "id": "p173",
+    "category": "Kubernetes",
+    "question": "How do you restart a Kubernetes deployment?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl rollout restart deployment <deployment_name>"
+    ]
+  },
+  {
+    "id": "p174",
+    "category": "Docker",
+    "question": "How do you inspect the Docker network?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker network inspect <network_name>"
+    ]
+  },
+  {
+    "id": "p175",
+    "category": "System Info & Auditing",
+    "question": "How do you set a default editor for the terminal?",
+    "answer": "To make it persistent:",
+    "code": [
+      "export EDITOR=vim",
+      "echo \"export EDITOR=vim\" >> ~/.bashrc",
+      "source ~/.bashrc"
+    ]
+  },
+  {
+    "id": "p176",
+    "category": "System Info & Auditing",
+    "question": "How do you schedule a one-time job using at?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "echo \"shutdown -h now\" | at 23:00"
+    ]
+  },
+  {
+    "id": "p177",
+    "category": "Networking",
+    "question": "How do you add a static route in Linux?",
+    "answer": "Add a temporary route: Add a persistent route: For RHEL/CentOS, edit /etc/sysconfig/network-scripts/route-eth0 and add: 192.168.2.0/24 via 192.168.1.1",
+    "code": [
+      "sudo ip route add 192.168.2.0/24 via 192.168.1.1 dev eth0"
+    ]
+  },
+  {
+    "id": "p178",
+    "category": "Networking",
+    "question": "How do you troubleshoot high network latency?",
+    "answer": "Check connectivity with ping: Trace the network path with traceroute: traceroute <destination> Inspect network traffic: Monitor interface statistics: ifconfig eth0",
+    "code": [
+      "ping <destination>",
+      "sudo tcpdump -i eth0"
+    ]
+  },
+  {
+    "id": "p179",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you set CPU affinity for a process?",
+    "answer": "This assigns the process to CPUs 0 and 1.",
+    "code": [
+      "taskset -c 0,1 <PID>"
+    ]
+  },
+  {
+    "id": "p180",
+    "category": "Logging & Log Management",
+    "question": "How do you view the system logs of a specific service?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "journalctl -u <service_name>"
+    ]
+  },
+  {
+    "id": "p181",
+    "category": "System Info & Auditing",
+    "question": "How do you check the uptime of a system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "uptime"
+    ]
+  },
+  {
+    "id": "p182",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you monitor disk throughput in real-time?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "iotop"
+    ]
+  },
+  {
+    "id": "p183",
+    "category": "Scripting & Automation",
+    "question": "Write a script to monitor a directory and log changes.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "inotifywait -m /path/to/directory -e create -e delete -e modify |",
+      "while read path action file; do",
+      "echo \"[$(date)] $file was $action in $path\" >> /var/log/dir_changes.log",
+      "done"
+    ]
+  },
+  {
+    "id": "p184",
+    "category": "Scripting & Automation",
+    "question": "Write a script to send an email alert if a service is down.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "SERVICE=nginx",
+      "if ! systemctl is-active --quiet $SERVICE; then",
+      "echo \"$SERVICE is down on $(hostname)\" | mail -s \"Service Alert\" admin@example.com",
+      "fi"
+    ]
+  },
+  {
+    "id": "p185",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you mount a filesystem at boot?",
+    "answer": "Add an entry in /etc/fstab: Test the entry:",
+    "code": [
+      "/dev/sdX1 /mnt/data ext4 defaults 0 2",
+      "sudo mount -a"
+    ]
+  },
+  {
+    "id": "p186",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you increase the size of a swap file?",
+    "answer": "Turn off the current swap file: Resize the swap file: Set it up again:",
+    "code": [
+      "sudo swapoff /swapfile",
+      "sudo dd if=/dev/zero of=/swapfile bs=1G count=4",
+      "sudo mkswap /swapfile",
+      "sudo swapon /swapfile"
+    ]
+  },
+  {
+    "id": "p187",
+    "category": "SSH & Firewall",
+    "question": "How do you configure SSH key-based authentication?",
+    "answer": "Generate a key pair: Copy the public key to the remote server: Verify login:",
+    "code": [
+      "ssh-keygen -t rsa",
+      "ssh-copy-id user@remote_server",
+      "ssh user@remote_server"
+    ]
+  },
+  {
+    "id": "p188",
+    "category": "Networking",
+    "question": "How do you block an IP address using iptables?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo iptables -A INPUT -s <IP_ADDRESS> -j DROP"
+    ]
+  },
+  {
+    "id": "p189",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you create a snapshot of an LVM volume?",
+    "answer": "Create the snapshot: Mount the snapshot:",
+    "code": [
+      "sudo lvcreate --size 1G --snapshot --name snap_name /dev/vol_group/lv_name",
+      "sudo mount /dev/vol_group/snap_name /mnt"
+    ]
+  },
+  {
+    "id": "p190",
+    "category": "Backup & Restore",
+    "question": "How do you restore a system from a tar backup?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "tar -xvzf backup.tar.gz -C /"
+    ]
+  },
+  {
+    "id": "p191",
+    "category": "Logging & Log Management",
+    "question": "How do you configure remote logging using rsyslog?",
+    "answer": "On the client machine, edit /etc/rsyslog.conf: Restart the rsyslog service:",
+    "code": [
+      "*.* @<log_server_ip>:514",
+      "sudo systemctl restart rsyslog"
+    ]
+  },
+  {
+    "id": "p192",
+    "category": "Logging & Log Management",
+    "question": "How do you analyze logs for the most common HTTP errors?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "cat /var/log/httpd/access.log | awk '{print $9}' | sort | uniq -c | sort -nr"
+    ]
+  },
+  {
+    "id": "p193",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you persist kernel parameter changes?",
+    "answer": "Add the parameter to /etc/sysctl.conf: Apply the changes:",
+    "code": [
+      "net.ipv4.ip_forward=1",
+      "sudo sysctl -p"
+    ]
+  },
+  {
+    "id": "p194",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you display CPU information?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "cat /proc/cpuinfo"
+    ]
+  },
+  {
+    "id": "p195",
+    "category": "Package Management",
+    "question": "How do you verify the integrity of a package in CentOS?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "rpm -V <package_name>"
+    ]
+  },
+  {
+    "id": "p196",
+    "category": "Package Management",
+    "question": "How do you list dependencies for a package in Ubuntu?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "apt-cache depends <package_name>"
+    ]
+  },
+  {
+    "id": "p197",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you migrate a VM to another host in KVM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh migrate --live <vm_name> qemu+ssh://<destination_host>/system"
+    ]
+  },
+  {
+    "id": "p198",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you resize a virtual disk in KVM?",
+    "answer": "Resize the disk: Extend the filesystem inside the VM.",
+    "code": [
+      "qemu-img resize /path/to/disk.img +10G"
+    ]
+  },
+  {
+    "id": "p199",
+    "category": "Kubernetes",
+    "question": "How do you update an image in a Kubernetes deployment?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl set image deployment/<deployment_name> <container_name>=<new_image>"
+    ]
+  },
+  {
+    "id": "p200",
+    "category": "Docker",
+    "question": "How do you clean up unused volumes in Docker?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker volume prune"
+    ]
+  },
+  {
+    "id": "p201",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you configure a bonded network interface in Linux?",
+    "answer": "Install the bonding module: Configure the bond in /etc/network/interfaces (Debian/Ubuntu) or /etc/sysconfig/network-scripts/ifcfg-bond0 (RHEL/CentOS).",
+    "code": [
+      "sudo modprobe bonding"
+    ]
+  },
+  {
+    "id": "p202",
+    "category": "Networking",
+    "question": "How do you troubleshoot DNS resolution issues?",
+    "answer": "Check /etc/resolv.conf for DNS server entries. Test resolution: Use dig for detailed DNS queries:",
+    "code": [
+      "nslookup google.com",
+      "dig google.com"
+    ]
+  },
+  {
+    "id": "p203",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you debug a hung process in Linux?",
+    "answer": "Check the state of the process: Use strace to trace system calls:",
+    "code": [
+      "ps -o stat= -p <PID>",
+      "strace -p <PID>"
+    ]
+  },
+  {
+    "id": "p204",
+    "category": "System Info & Auditing",
+    "question": "How do you enable a service to start on boot?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo systemctl enable <service_name>"
+    ]
+  },
+  {
+    "id": "p205",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you analyze system load averages?",
+    "answer": "Use the uptime or top command: Load averages represent the number of processes waiting for CPU over 1, 5, and 15 minutes.",
+    "code": [
+      "uptime"
+    ]
+  },
+  {
+    "id": "p206",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you find disk latency using iostat?",
+    "answer": "Check await and svctm columns for latency.",
+    "code": [
+      "iostat -x"
+    ]
+  },
+  {
+    "id": "p207",
+    "category": "Scripting & Automation",
+    "question": "Write a script to find the largest file in a directory.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "find $1 -type f -exec du -h {} + | sort -rh | head -n 1"
+    ]
+  },
+  {
+    "id": "p208",
+    "category": "Scripting & Automation",
+    "question": "Write a script to list all installed packages and save them to a file.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "dpkg --get-selections > installed_packages.txt"
+    ]
+  },
+  {
+    "id": "p209",
+    "category": "System Info & Auditing",
+    "question": "How do you check the health of a hard drive?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo smartctl -H /dev/sdX"
+    ]
+  },
+  {
+    "id": "p210",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you enable quotas on a filesystem?",
+    "answer": "Mount the filesystem with quota options: Create quota files: Enable quotas:",
+    "code": [
+      "sudo mount -o remount,usrquota,grpquota /dev/sdX /mnt",
+      "sudo touch /mnt/aquota.user /mnt/aquota.group",
+      "sudo chmod 600 /mnt/aquota.*",
+      "sudo quotacheck -cug /mnt",
+      "sudo quotaon /mnt"
+    ]
+  },
+  {
+    "id": "p211",
+    "category": "Logging & Log Management",
+    "question": "How do you monitor failed login attempts?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo grep \"Failed password\" /var/log/auth.log"
+    ]
+  },
+  {
+    "id": "p212",
+    "category": "Users, Groups & Access",
+    "question": "How do you lock a user account?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo passwd -l <username>"
+    ]
+  },
+  {
+    "id": "p213",
+    "category": "Backup & Restore",
+    "question": "How do you verify the integrity of a backup file?",
+    "answer": "Generate a checksum: Compare it with the original checksum.",
+    "code": [
+      "md5sum backup.tar.gz"
+    ]
+  },
+  {
+    "id": "p214",
+    "category": "Backup & Restore",
+    "question": "How do you back up a MySQL database with compression?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "mysqldump -u root -p database_name | gzip > backup.sql.gz"
+    ]
+  },
+  {
+    "id": "p215",
+    "category": "Logging & Log Management",
+    "question": "How do you set up log rotation for custom application logs?",
+    "answer": "Create a custom configuration file: Add: daily rotate 7 compress missingok notifempty }",
+    "code": [
+      "sudo vi /etc/logrotate.d/custom_app",
+      "/var/log/custom_app/*.log {"
+    ]
+  },
+  {
+    "id": "p216",
+    "category": "Logging & Log Management",
+    "question": "How do you clear logs securely?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo shred -u /var/log/<logfile>"
+    ]
+  },
+  {
+    "id": "p217",
+    "category": "System Info & Auditing",
+    "question": "How do you view active IRQs in Linux?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "cat /proc/interrupts"
+    ]
+  },
+  {
+    "id": "p218",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you list the system's block devices?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsblk"
+    ]
+  },
+  {
+    "id": "p219",
+    "category": "Package Management",
+    "question": "How do you downgrade a package in Ubuntu?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo apt-get install <package_name>=<version>"
+    ]
+  },
+  {
+    "id": "p220",
+    "category": "Logging & Log Management",
+    "question": "How do you check the changelog of an installed package?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "apt changelog <package_name>"
+    ]
+  },
+  {
+    "id": "p221",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you start a VM using virsh?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh start <vm_name>"
+    ]
+  },
+  {
+    "id": "p222",
+    "category": "Virtualization (KVM/VirtualBox)",
+    "question": "How do you display the console output of a VM?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "virsh console <vm_name>"
+    ]
+  },
+  {
+    "id": "p223",
+    "category": "Kubernetes",
+    "question": "How do you view resource usage of a Kubernetes pod?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "kubectl top pod <pod_name>"
+    ]
+  },
+  {
+    "id": "p224",
+    "category": "Docker",
+    "question": "How do you build a Docker image from a Dockerfile?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "docker build -t <image_name>:<tag> ."
+    ]
+  },
+  {
+    "id": "p225",
+    "category": "System Info & Auditing",
+    "question": "How do you display system architecture?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "uname -m"
+    ]
+  },
+  {
+    "id": "p226",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you display the last reboot time of the system?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "who -b"
+    ]
+  },
+  {
+    "id": "p227",
+    "category": "Networking",
+    "question": "How do you configure a VLAN in Linux?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo ip link add link eth0 name eth0.100 type vlan id 100",
+      "sudo ip addr add 192.168.1.2/24 dev eth0.100",
+      "sudo ip link set dev eth0.100 up"
+    ]
+  },
+  {
+    "id": "p228",
+    "category": "Networking",
+    "question": "How do you test the MTU size of a network?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "ping -M do -s 1472 <destination>"
+    ]
+  },
+  {
+    "id": "p229",
+    "category": "Scripting & Automation",
+    "question": "Write a script to monitor a process and restart it if it stops.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "PROCESS=\"nginx\"",
+      "if ! pgrep $PROCESS > /dev/null; then",
+      "echo \"$PROCESS is not running. Restarting...\"",
+      "sudo systemctl restart $PROCESS",
+      "fi"
+    ]
+  },
+  {
+    "id": "p230",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you migrate data from one disk to another?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "rsync -av /source/ /destination/"
+    ]
+  },
+  {
+    "id": "p231",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you prioritize a process using nice?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "nice -n 10 <command>"
+    ]
+  },
+  {
+    "id": "p232",
+    "category": "Backup & Restore",
+    "question": "How do you set up incremental backups with rsync?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "rsync -av --link-dest=/previous/backup /source/ /new/backup/"
+    ]
+  },
+  {
+    "id": "p233",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you configure a Linux server as a router?",
+    "answer": "Enable IP forwarding: Make it persistent: Add routing rules using iptables:",
+    "code": [
+      "sudo sysctl -w net.ipv4.ip_forward=1",
+      "echo \"net.ipv4.ip_forward=1\" | sudo tee -a /etc/sysctl.conf",
+      "sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE"
+    ]
+  },
+  {
+    "id": "p234",
+    "category": "Networking",
+    "question": "How do you capture only HTTP traffic using tcpdump?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo tcpdump -i eth0 port 80"
+    ]
+  },
+  {
+    "id": "p235",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you set a process to run at a specific nice level permanently?",
+    "answer": "Use nice while starting the process: Use renice for running processes:",
+    "code": [
+      "nice -n 10 <command>",
+      "renice 10 -p <PID>"
+    ]
+  },
+  {
+    "id": "p236",
+    "category": "System Info & Auditing",
+    "question": "How do you restart all failed services?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo systemctl list-units --failed | awk '{print $1}' | xargs sudo systemctl restart"
+    ]
+  },
+  {
+    "id": "p237",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you monitor real-time system statistics?",
+    "answer": "Use the dstat command: It provides real-time statistics for CPU, memory, disk I/O, and more.",
+    "code": [
+      "dstat"
+    ]
+  },
+  {
+    "id": "p238",
+    "category": "Users, Groups & Access",
+    "question": "How do you monitor user activity on a Linux system?",
+    "answer": "Use the w command: It shows logged-in users and their activity.",
+    "code": [
+      "w"
+    ]
+  },
+  {
+    "id": "p239",
+    "category": "Scripting & Automation",
+    "question": "Write a script to list all files modified in the last 7 days.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "find $1 -type f -mtime -7"
+    ]
+  },
+  {
+    "id": "p240",
+    "category": "Scripting & Automation",
+    "question": "Write a script to backup logs and delete the originals after backup.",
+    "answer": "See the command(s) below.",
+    "code": [
+      "#!/bin/bash",
+      "LOG_DIR=\"/var/log\"",
+      "BACKUP_DIR=\"/backup\"",
+      "mkdir -p $BACKUP_DIR",
+      "tar -czf $BACKUP_DIR/logs_$(date +%F).tar.gz $LOG_DIR/*.log",
+      "rm $LOG_DIR/*.log"
+    ]
+  },
+  {
+    "id": "p241",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you move a partition to a new disk?",
+    "answer": "Copy data using dd: Update /etc/fstab to reflect the new disk.",
+    "code": [
+      "sudo dd if=/dev/sdX1 of=/dev/sdY1 bs=64K conv=noerror,sync"
+    ]
+  },
+  {
+    "id": "p242",
+    "category": "Disk, Filesystem & LVM",
+    "question": "How do you defragment a filesystem?",
+    "answer": "For ext4 filesystems:",
+    "code": [
+      "sudo e4defrag /path/to/filesystem"
+    ]
+  },
+  {
+    "id": "p243",
+    "category": "Process & Performance Monitoring",
+    "question": "How do you list all open files by a specific process?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsof -p <PID>"
+    ]
+  },
+  {
+    "id": "p244",
+    "category": "SSH & Firewall",
+    "question": "How do you block specific IP ranges using iptables?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "sudo iptables -A INPUT -m iprange --src-range 192.168.1.0-192.168.1.255 -j DROP"
+    ]
+  },
+  {
+    "id": "p245",
+    "category": "Backup & Restore",
+    "question": "How do you create a differential backup using rsync?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "rsync -av --compare-dest=/path/to/previous/backup /source/ /path/to/current/backup/"
+    ]
+  },
+  {
+    "id": "p246",
+    "category": "Backup & Restore",
+    "question": "How do you restore permissions from a backup?",
+    "answer": "Use getfacl and setfacl: Backup permissions: Restore permissions:",
+    "code": [
+      "getfacl -R /path/to/directory > permissions.acl",
+      "setfacl --restore=permissions.acl"
+    ]
+  },
+  {
+    "id": "p247",
+    "category": "Logging & Log Management",
+    "question": "How do you filter logs for a specific date range?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "awk '/2025-01-20/,/2025-01-21/' /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p248",
+    "category": "Logging & Log Management",
+    "question": "How do you monitor changes to a log file?",
+    "answer": "Use tail with -f:",
+    "code": [
+      "tail -f /var/log/syslog"
+    ]
+  },
+  {
+    "id": "p249",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you list all currently loaded kernel modules with their sizes?",
+    "answer": "See the command(s) below.",
+    "code": [
+      "lsmod"
+    ]
+  },
+  {
+    "id": "p250",
+    "category": "Kernel, Boot & Modules",
+    "question": "How do you remove a kernel module that's in use?",
+    "answer": "Identify dependent processes: Stop dependent processes or unload dependencies first:",
+    "code": [
+      "lsmod | grep <module_name>",
+      "sudo modprobe -r <module_name>"
+    ]
+  }
+]
